@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Floor Bank complaint desk</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f5f7; margin: 0; color: #1d2433; }
+  .desk { max-width: 860px; margin: 32px auto; background: #fff; border-radius: 12px; padding: 24px 28px; border: 1px solid #e2e5ea; }
+  h1 { font-size: 22px; margin: 0; } .sub { color: #667085; font-size: 14px; margin: 4px 0 16px; }
+  textarea { width: 100%; box-sizing: border-box; height: 84px; font: 15px/1.5 Arial, sans-serif; padding: 10px 12px; border: 1px solid #c9ced6; border-radius: 8px; resize: none; }
+  button { float: right; margin: 10px 0 16px; padding: 8px 18px; font-size: 14px; border: 0; border-radius: 8px; background: #1e7a46; color: #fff; cursor: pointer; }
+  .row { clear: both; display: grid; grid-template-columns: 1fr 2fr; gap: 14px; }
+  .card { border: 1px solid #e2e5ea; border-radius: 10px; padding: 12px 14px; min-height: 110px; }
+  .label { font-size: 12px; color: #667085; margin-bottom: 8px; }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 6px; margin-right: 6px; background: #eeedfe; color: #3c3489; }
+  .badge.urgency { background: #fcebeb; color: #791f1f; }
+  #summary, #reply { font-size: 14px; line-height: 1.55; margin: 8px 0 0; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .stat { background: #f4f5f7; border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+  .stat span { display: block; font-size: 11px; color: #667085; }
+</style>
+</head>
+<body>
+<div class="desk">
+  <h1>Floor Bank complaint desk</h1>
+  <p class="sub">Describe the problem. We triage it and reply.</p>
+  <textarea id="message" placeholder="Type your complaint here"></textarea>
+  <button id="send">Send complaint</button>
+  <div class="row">
+    <div class="card"><div class="label">Triage</div>
+      <span class="badge" id="category">-</span><span class="badge urgency" id="urgency">-</span>
+      <p id="summary"></p></div>
+    <div class="card"><div class="label">Reply</div><p id="reply"></p></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><span>Triage model</span><b id="triageModel">-</b></div>
+    <div class="stat"><span>Reply model</span><b id="replyModel">-</b></div>
+    <div class="stat"><span>Tokens for this complaint</span><b id="tokens">-</b></div>
+  </div>
+</div>
+<script>
+  const el = id => document.getElementById(id);
+
+  el('send').onclick = async () => {
+    const message = el('message').value.trim();
+    if (!message) return;
+    el('reply').textContent = '';
+
+    const triage = await (await fetch('/case-study/triage?message=' + encodeURIComponent(message))).json();
+    el('category').textContent = triage.complaint.category;
+    el('urgency').textContent = triage.complaint.urgency + ' urgency';
+    el('summary').textContent = triage.complaint.summary;
+    el('triageModel').textContent = triage.model;
+    el('tokens').textContent = triage.tokens;
+
+    const stream = new EventSource('/case-study/reply?message=' + encodeURIComponent(message)
+        + '&category=' + triage.complaint.category);
+    stream.addEventListener('text', e => el('reply').textContent += JSON.parse(e.data).text);
+    stream.addEventListener('usage', e => {
+      const usage = JSON.parse(e.data);
+      el('replyModel').textContent = usage.model;
+      el('tokens').textContent = triage.tokens + usage.tokens;
+    });
+    stream.addEventListener('done', () => stream.close());
+    stream.onerror = () => stream.close();
+  };
+</script>
+</body>
+</html>
