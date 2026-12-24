@@ -13,6 +13,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-03-quickstart-chatclient`](section-03-quickstart-chatclient) | Quickstart Examples (ChatClient) | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` |
 | [`section-04-prompt-and-prompttemplate`](section-04-prompt-and-prompttemplate) | Prompt & PromptTemplate | `OPENAI_API_KEY` |
 | [`section-05-structured-output`](section-05-structured-output) | Structured Output | `OPENAI_API_KEY` |
+| [`section-06-advisors`](section-06-advisors) | Advisors | `OPENAI_API_KEY` |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -143,6 +144,59 @@ Try these in the browser once the application is running:
 | 07 | http://localhost:8081/triage/index.html |
 
 Lecture 06 logs each failed check as a `WARN` from `StructuredOutputValidationAdvisor` in the console.
+
+## Section 6: Advisors
+
+```
+section-06-advisors/src/main/java/com/floorbank/support/
+├── controller/
+│   ├── LoggerController.java           02 Seeing the Request with SimpleLoggerAdvisor
+│   ├── MaskingController.java          03 Writing an Advisor
+│   ├── OrderController.java            04 Order and the Advisor Chain
+│   ├── ChannelController.java          05 Context and Advisor Parameters
+│   ├── KnownAnswerController.java      06 Answering without the Model
+│   └── WordLimitController.java        07 Recursive Advisors
+├── advisor/
+│   ├── AccountMaskingAdvisor.java      03
+│   ├── TraceAdvisor.java               04
+│   ├── ChannelAdvisor.java             05
+│   ├── KnownAnswerAdvisor.java         06
+│   └── WordLimitAdvisor.java           07
+├── model/
+│   ├── CardDispute.java                02 (from Section 5)
+│   ├── Merchant.java                   02 (from Section 5)
+│   └── DisputeReason.java              02 (from Section 5)
+└── casestudy/
+    ├── ModelCallRecorder.java          08 Case Study: Support Desk
+    └── SupportDeskController.java      08
+resources/static/desk/index.html        08  → http://localhost:8081/desk/index.html
+```
+
+This section adds one line to `application.properties`, so the advisors' log lines show up in the console:
+
+```properties
+logging.level.org.springframework.ai.chat.client.advisor=DEBUG
+```
+
+Try these in the browser once the application is running:
+
+| Lecture | URL |
+|---|---|
+| 02 | http://localhost:8081/advisors/logged?question=What is the daily UPI limit? |
+| 02 | http://localhost:8081/advisors/logged/dispute?message=SoundZone Electronics in Pune charged me 4,999 rupees twice for one headphone order. |
+| 03 | http://localhost:8081/advisors/masked?question=Why was money taken from account 004512349876? |
+| 04 | http://localhost:8081/advisors/order/trace?question=How do I change my registered mobile number? |
+| 04 | http://localhost:8081/advisors/order/leaky?question=Why was money taken from account 004512349876? |
+| 04 | http://localhost:8081/advisors/order/safe?question=Why was money taken from account 004512349876? |
+| 05 | http://localhost:8081/advisors/channel?question=How do I block my lost debit card?&channel=sms |
+| 05 | http://localhost:8081/advisors/channel?question=How do I block my lost debit card?&channel=app |
+| 05 | http://localhost:8081/advisors/channel?question=How do I block my lost debit card?&channel=branch |
+| 06 | http://localhost:8081/advisors/known?question=What are your branch timings? |
+| 06 | http://localhost:8081/advisors/known?question=How do I add a nominee to my account? |
+| 07 | http://localhost:8081/advisors/short?question=Explain how a fixed deposit works. |
+| 08 | http://localhost:8081/desk/index.html |
+
+Watch the console for each lecture: the advisors log what they did (masked text, the order trace, the channel and reply length, known answers, and each word-limit attempt).
 
 ## Requirements
 
