@@ -12,6 +12,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 |---|---|---|
 | [`section-03-quickstart-chatclient`](section-03-quickstart-chatclient) | Quickstart Examples (ChatClient) | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` |
 | [`section-04-prompt-and-prompttemplate`](section-04-prompt-and-prompttemplate) | Prompt & PromptTemplate | `OPENAI_API_KEY` |
+| [`section-05-structured-output`](section-05-structured-output) | Structured Output | `OPENAI_API_KEY` |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -102,6 +103,46 @@ Try these in the browser once the application is running:
 | 08 | http://localhost:8081/template/sort?message=Someone used my credit card abroad last night, I never left Pune |
 | 09 | http://localhost:8081/patterns/label?entry=POS 4021 SWIGGY BANGALORE |
 | 10 | http://localhost:8081/statement/index.html |
+
+## Section 5: Structured Output
+
+```
+section-05-structured-output/src/main/java/com/floorbank/support/
+├── controller/
+│   ├── TransferParseController.java    02 How Structured Output Works
+│   ├── ListMapController.java          03 Lists and Maps
+│   ├── ObjectsController.java          04 Java Objects
+│   ├── NativeController.java           05 Provider-Native Structured Output
+│   └── ValidationController.java       06 Schema Validation and Self-Correction
+├── model/
+│   ├── TransferRequest.java            02
+│   ├── Merchant.java                   04
+│   ├── DisputeReason.java              04
+│   ├── CardDispute.java                04
+│   └── PaymentBatch.java               05
+└── casestudy/
+    ├── Ticket.java                     07 Case Study: Triage Desk
+    └── TriageController.java           07
+resources/static/triage/index.html      07  → http://localhost:8081/triage/index.html
+```
+
+Try these in the browser once the application is running:
+
+| Lecture | URL |
+|---|---|
+| 02 | http://localhost:8081/structured/how?message=Send 1,500 to Priya by UPI tomorrow |
+| 03 | http://localhost:8081/structured/tips?topic=keeping my debit card safe |
+| 03 | http://localhost:8081/structured/intent?message=Why was 250 rupees taken from my account for SMS alerts? |
+| 04 | http://localhost:8081/structured/dispute?message=SoundZone Electronics in Pune charged me 4,999 rupees twice for one headphone order. Please block my card too. |
+| 04 | http://localhost:8081/structured/payments?message=Pay 500 to the milkman by UPI today, 2,000 to Ravi for tuition by NEFT on Friday, and 1,200 for the gas cylinder tomorrow. |
+| 05 | http://localhost:8081/structured/native/dispute?message=SoundZone Electronics in Pune charged me 4,999 rupees twice for one headphone order. Please block my card too. |
+| 05 | http://localhost:8081/structured/native/payments?message=Pay 500 to the milkman by UPI today, 2,000 to Ravi for tuition by NEFT on Friday, and 1,200 for the gas cylinder tomorrow. |
+| 06 | http://localhost:8081/structured/check/plain?message=FreshMart charged me 899 rupees twice for the same order. Please block my card. |
+| 06 | http://localhost:8081/structured/check/validated?message=FreshMart charged me 899 rupees twice for the same order. Please block my card. |
+| 06 | http://localhost:8081/structured/check/validated?message=Someone used my card at a petrol pump in Nagpur. I do not know the amount yet. Block it now! |
+| 07 | http://localhost:8081/triage/index.html |
+
+Lecture 06 logs each failed check as a `WARN` from `StructuredOutputValidationAdvisor` in the console.
 
 ## Requirements
 
