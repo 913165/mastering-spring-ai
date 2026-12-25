@@ -16,6 +16,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-06-advisors`](section-06-advisors) | Advisors | `OPENAI_API_KEY` |
 | [`section-07-memory-session-api`](section-07-memory-session-api) | Memory with the Session API | `OPENAI_API_KEY` |
 | [`section-08-tool-calling`](section-08-tool-calling) | Tool Calling | `OPENAI_API_KEY` |
+| [`section-09-efficient-tool-use`](section-09-efficient-tool-use) | Efficient Tool Use with ToolSearchTool | `OPENAI_API_KEY` |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -314,6 +315,58 @@ Try these in the browser once the application is running:
 | 12 | http://localhost:8081/carddesk/index.html |
 
 For lecture 09, copy the `requestId` from the first answer into the decide URL. Watch the console for each lecture: every tool logs when it is called.
+
+## Section 9: Efficient Tool Use with ToolSearchTool
+
+Adds `spring-ai-starter-tool-search-advisor`, and `spring-ai-vector-store` for the vector index (lecture 06).
+
+```
+section-09-efficient-tool-use/src/main/java/com/floorbank/support/
+├── toolsearch/
+│   ├── BankServiceTools.java              02 The Cost of Many Tools (24 tools)
+│   ├── ToolCostController.java            02
+│   ├── ToolSearchController.java          03 Your First Tool Search
+│   ├── StepLogAdvisor.java                04 Watching the Search Steps
+│   ├── SearchStepsController.java         04
+│   ├── LuceneSearchController.java        05 Keyword Search with Lucene
+│   ├── VectorSearchController.java        06 Semantic Search with a Vector Index
+│   ├── LoggingToolIndex.java              07 The Decision Index
+│   ├── DecisionSearchController.java      07
+│   ├── TuningController.java              08 Tuning the Search
+│   ├── LoggingEvictionStrategy.java       09 Sessions and Index Eviction
+│   └── SessionsController.java            09
+└── casestudy/
+    ├── BranchDeskTools.java               10 Case Study: Branch Service Desk
+    └── BranchDeskController.java          10
+resources/static/branchdesk/index.html     10  → http://localhost:8081/branchdesk/index.html
+```
+
+Try these in the browser once the application is running:
+
+| Lecture | URL |
+|---|---|
+| 02 | http://localhost:8081/tool-search/cost/all?message=I'm Aditi Sharma. What time does your Pune branch close on Saturday? |
+| 02 | http://localhost:8081/tool-search/cost/one?tool=branchHours&message=I'm Aditi Sharma. What time does your Pune branch close on Saturday? |
+| 03 | http://localhost:8081/tool-search/ask?session=aditi-1&message=I'm Aditi Sharma. What time does your Pune branch close on Saturday? |
+| 03 | http://localhost:8081/tool-search/ask?session=william-2&message=I'm William Clarke. I lost my credit card C-302. Please block it. |
+| 04 | http://localhost:8081/tool-search/steps?session=karan-1&message=I'm Karan Malhotra. What is the exchange rate for US dollars today? |
+| 04 | http://localhost:8081/tool-search/steps?session=grace-1&message=I'm Grace Thompson. Set the daily limit of my card C-301 to 20,000 rupees, and tell me when my electricity bill is due. |
+| 05 | http://localhost:8081/tool-search/lucene?session=anjali-1&message=I'm Anjali Desai. Please open a fixed deposit of 1 lakh rupees for 12 months from my account FB-1042. |
+| 05 | http://localhost:8081/tool-search/lucene?session=henry-1&strict=true&message=I'm Henry Walsh. Did my payment with reference PAY-5521 go through? |
+| 06 | http://localhost:8081/tool-search/vector?session=kavitha-2&message=I'm Kavitha Reddy. I'm flying to New York next week. How many rupees will I need for 500 US dollars? |
+| 06 | http://localhost:8081/tool-search/vector?session=thomas-1&message=I'm Thomas Wright. Someone snatched my wallet at the station, and my debit card C-301 was inside. Make sure nobody can use it. |
+| 07 | http://localhost:8081/tool-search/decision?session=pooja-1&message=I'm Pooja Menon. My rent goes to my landlord Suresh Patil on 5 January 2027. Please set up 25,000 rupees to him for that day. |
+| 07 | http://localhost:8081/tool-search/decision?session=edward-1&message=I'm Edward Collins. Can you recommend a good biryani place near your Mumbai branch? |
+| 08 | http://localhost:8081/tool-search/tuning?session=ritu-1&message=I'm Ritu Agarwal. I'm 66. What interest rate would I get on a 12 month fixed deposit? |
+| 08 | http://localhost:8081/tool-search/tuning?session=ritu-2&tuned=true&message=I'm Ritu Agarwal. I'm 66. What interest rate would I get on a 12 month fixed deposit? |
+| 08 | http://localhost:8081/tool-search/tuning?session=charlotte-1&tuned=true&message=I'm Charlotte Evans. Book me an appointment at the Pune branch on 4 January 2027, and tell me the nearest cash machine to Koregaon Park. |
+| 09 | http://localhost:8081/tool-search/sessions/ask?session=vikram-1&message=I'm Vikram Joshi. What is the balance of my account FB-1042? |
+| 09 | http://localhost:8081/tool-search/sessions/ask?session=emily-1&message=I'm Emily Harris. When is my electricity bill due? |
+| 09 | http://localhost:8081/tool-search/sessions/ask?session=vikram-2&message=I'm Vikram Joshi. Show me the last five transactions on FB-1042. |
+| 09 | http://localhost:8081/tool-search/sessions/end?session=emily-1 |
+| 10 | http://localhost:8081/branchdesk/index.html |
+
+The console shows each step: the tools sent on every model call, the search queries and scores, and evicted sessions.
 
 ## Requirements
 
