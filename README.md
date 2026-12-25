@@ -17,6 +17,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-07-memory-session-api`](section-07-memory-session-api) | Memory with the Session API | `OPENAI_API_KEY` |
 | [`section-08-tool-calling`](section-08-tool-calling) | Tool Calling | `OPENAI_API_KEY` |
 | [`section-09-efficient-tool-use`](section-09-efficient-tool-use) | Efficient Tool Use with ToolSearchTool | `OPENAI_API_KEY` |
+| [`section-10-vector-databases`](section-10-vector-databases) | Vector Databases | `OPENAI_API_KEY` (and Docker for pg vector) |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -368,7 +369,79 @@ Try these in the browser once the application is running:
 
 The console shows each step: the tools sent on every model call, the search queries and scores, and evicted sessions.
 
+## Section 10: Vector Databases
+
+Adds `spring-ai-pgvector-store`, the `postgresql` driver, `HikariCP` and `spring-boot-docker-compose`, plus `spring-ai-vector-store` for the in-memory store.
+
+```
+section-10-vector-databases/
+├── compose.yaml                           05 PgVector with Docker (pgvector/pgvector:pg17 on port 5433)
+└── src/main/java/com/floorbank/support/
+    ├── vector/
+    │   ├── EmbeddingController.java       03 Embeddings in Code
+    │   ├── PolicyStoreController.java     04 The VectorStore API (SimpleVectorStore)
+    │   ├── PgVectorConfig.java            05 PgVector with Docker
+    │   ├── PgVectorController.java        05
+    │   ├── PgSearchController.java        06 Searching PgVector
+    │   ├── LoggingBatchingStrategy.java   07 Batching and Schema Initialization
+    │   ├── BranchDirectoryController.java 07
+    │   ├── RateCardController.java        08 Upsert with Your Own Embeddings
+    │   └── CleanupController.java         09 Deleting Documents
+    └── policysearch/
+        ├── PolicyLibrary.java             11 Case Study: Floor Bank Policy Search
+        └── PolicySearchController.java    11
+resources/static/policysearch/index.html   11  → http://localhost:8081/policysearch/index.html
+```
+
+Lectures 01, 02 (Cosine Similarity) and 10 (Choosing a Vector Store) have no code.
+
+**Docker:** start Docker Desktop before running the application. `spring-boot-docker-compose` starts the pg vector container from `compose.yaml` and stops it when the application stops. The first start downloads the image, so it takes a little longer. The data stays in the container between runs.
+
+The connection settings are in `application.properties`. The password defaults to `floorbank`, the same as in `compose.yaml`, and can be changed with a `PGVECTOR_PASSWORD` environment variable:
+
+```properties
+floorbank.vector.url=jdbc:postgresql://localhost:5433/floorbank
+floorbank.vector.username=floorbank
+floorbank.vector.password=${PGVECTOR_PASSWORD:floorbank}
+logging.level.org.springframework.jdbc.core.JdbcTemplate=DEBUG
+```
+
+The DEBUG line shows the SQL that pg vector runs (searches, inserts, deletes) in the console.
+
+Try these in the browser once the application is running:
+
+| Lecture | URL |
+|---|---|
+| 03 | http://localhost:8081/vector/embed?text=I'm Sneha Iyer. I lost my debit card, please block it. |
+| 03 | http://localhost:8081/vector/similarity?a=I lost my debit card, please block it&b=Someone stole my wallet with my card inside |
+| 03 | http://localhost:8081/vector/similarity?a=I lost my debit card, please block it&b=What interest does a one year fixed deposit pay? |
+| 03 | http://localhost:8081/vector/similarity?a=I lost my debit card, please block it&b=Someone stole my wallet with my card inside&model=text-embedding-3-small |
+| 03 | http://localhost:8081/vector/rank?question=I'm James Porter. My wallet was snatched at the station. |
+| 04 | http://localhost:8081/vector/store/load |
+| 04 | http://localhost:8081/vector/store/search?query=I'm Rohit Nair. My card was stolen at the mall, what should I do? |
+| 04 | http://localhost:8081/vector/store/search?query=I'm Charlotte Davies. I'm 68. Do I get a better rate on a deposit?&topK=2 |
+| 04 | http://localhost:8081/vector/store/search?query=I'm Charlotte Davies. I'm 68. Do I get a better rate on a deposit?&threshold=0.8 |
+| 05 | http://localhost:8081/vector/pg/load |
+| 05 | http://localhost:8081/vector/pg/search?query=I'm Ankit Verma. What documents do I need to open a savings account? |
+| 05 | http://localhost:8081/vector/pg/search?query=I'm Tom Harrison. How can I get a locker at my branch? |
+| 06 | http://localhost:8081/vector/pg/find?query=I'm Divya Rao. Can I send money to another bank late at night? |
+| 06 | http://localhost:8081/vector/pg/find?query=I'm Divya Rao. Can I send money to another bank late at night?&threshold=0.8 |
+| 06 | http://localhost:8081/vector/pg/find?query=I'm Jack Morgan. Will it rain in London this weekend?&threshold=0.8 |
+| 07 | http://localhost:8081/vector/branches/load |
+| 07 | http://localhost:8081/vector/branches/search?query=I'm Sanjay Kapoor. Which branch in Pune can change rupees into dollars? |
+| 07 | http://localhost:8081/vector/branches/search?query=I'm Hannah Lewis. I use a wheelchair. Which Kochi branch can I get into easily? |
+| 08 | http://localhost:8081/vector/rates/sync |
+| 08 | http://localhost:8081/vector/rates/search?query=I'm Nikhil Bose. What does a one year fixed deposit pay? |
+| 08 | http://localhost:8081/vector/rates/sync?fdRate=7.25 |
+| 08 | http://localhost:8081/vector/rates/search?query=I'm Emma Collins. What interest would I get on a fixed deposit for twelve months? |
+| 09 | http://localhost:8081/vector/cleanup/topics |
+| 09 | http://localhost:8081/vector/cleanup/retire?key=savings |
+| 09 | http://localhost:8081/vector/cleanup/topic?topic=branch |
+| 11 | http://localhost:8081/policy-search/load |
+| 11 | http://localhost:8081/policysearch/index.html |
+
 ## Requirements
 
 - JDK 25 or later
 - Maven (IntelliJ IDEA includes it)
+- Docker Desktop (Section 10 only)
