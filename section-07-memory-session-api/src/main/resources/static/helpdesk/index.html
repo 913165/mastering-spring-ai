@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Floor Bank help desk</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 30px; background: #f5f6f8; color: #222; }
+  .row { display: flex; gap: 24px; }
+  .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  #chat { flex: 2; min-height: 420px; }
+  #status { flex: 1; }
+  .msg { margin: 10px 0; padding: 10px 14px; border-radius: 10px; max-width: 85%; }
+  .you { background: #dbe7ff; margin-left: auto; }
+  .bot { background: #eef0f3; }
+  input, select, button { font-size: 15px; padding: 8px; }
+  #message { width: 70%; }
+  .stat { font-size: 18px; margin: 10px 0; }
+</style>
+</head>
+<body>
+<h2>Floor Bank help desk</h2>
+<div class="card" style="margin-bottom:18px">
+  Session <input id="session" value="priya-1">
+  Language <select id="language"><option>English</option><option>Hindi</option><option>Marathi</option></select>
+  <button id="open">Open</button> <span id="opened"></span>
+</div>
+<div class="row">
+  <div class="card" id="chat">
+    <div id="messages"></div>
+    <input id="message" placeholder="Type your question"> <button id="send">Send</button>
+  </div>
+  <div class="card" id="status">
+    <h3>Session</h3>
+    <div class="stat">Events in log: <b id="log">0</b></div>
+    <div class="stat">Messages in view: <b id="view">0</b></div>
+    <div class="stat">Summary in view: <b id="summary">no</b></div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const base = '/case-study/helpdesk';
+
+$('open').onclick = async () => {
+  const q = new URLSearchParams({ session: $('session').value, language: $('language').value });
+  $('opened').textContent = await (await fetch(base + '/open?' + q)).text();
+};
+
+function add(cls, text) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + cls;
+  div.textContent = text;
+  $('messages').appendChild(div);
+}
+
+$('send').onclick = async () => {
+  const text = $('message').value;
+  add('you', text);
+  $('message').value = '';
+  const q = new URLSearchParams({ session: $('session').value, message: text });
+  const reply = await (await fetch(base + '/ask?' + q)).json();
+  add('bot', reply.answer);
+  $('log').textContent = reply.eventsInLog;
+  $('view').textContent = reply.messagesInView;
+  $('summary').textContent = reply.summarized ? 'yes' : 'no';
+};
+</script>
+</body>
+</html>
