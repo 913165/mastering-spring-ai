@@ -14,6 +14,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-04-prompt-and-prompttemplate`](section-04-prompt-and-prompttemplate) | Prompt & PromptTemplate | `OPENAI_API_KEY` |
 | [`section-05-structured-output`](section-05-structured-output) | Structured Output | `OPENAI_API_KEY` |
 | [`section-06-advisors`](section-06-advisors) | Advisors | `OPENAI_API_KEY` |
+| [`section-07-memory-session-api`](section-07-memory-session-api) | Memory with the Session API | `OPENAI_API_KEY` |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -197,6 +198,59 @@ Try these in the browser once the application is running:
 | 08 | http://localhost:8081/desk/index.html |
 
 Watch the console for each lecture: the advisors log what they did (masked text, the order trace, the channel and reply length, known answers, and each word-limit attempt).
+
+## Section 7: Memory with the Session API
+
+```
+section-07-memory-session-api/src/main/java/com/floorbank/support/
+├── config/
+│   └── SessionConfig.java                 02 Session API Concepts (in-memory SessionService)
+├── session/
+│   ├── SessionBasicsController.java       02 Session API Concepts
+│   ├── SessionChatController.java         03 ChatClient Integration
+│   ├── SessionFilterController.java       04 Event Filtering
+│   ├── SessionCompactionController.java   05 Compaction
+│   ├── SessionRecallController.java       06 Recall
+│   ├── SessionSystemController.java       07 System Messages
+│   ├── SessionJdbcController.java         08 JDBC Session Repository
+│   └── MemoryMigrationController.java     09 Migrating from Chat Memory
+└── casestudy/
+    └── HelpDeskController.java            10 Case Study: Help Desk
+resources/static/helpdesk/index.html       10  → http://localhost:8081/helpdesk/index.html
+```
+
+This section adds three dependencies (`spring-ai-session-advisor`, `spring-ai-starter-model-session-jdbc` and `h2`) and stores sessions in an H2 file:
+
+```properties
+spring.datasource.url=jdbc:h2:file:./data/floorbank
+spring.ai.session.repository.jdbc.initialize-schema=always
+```
+
+The `data/` folder is created on the first run and is ignored by Git.
+
+Try these in the browser once the application is running:
+
+| Lecture | URL |
+|---|---|
+| 02 | http://localhost:8081/session/basics?customer=meera |
+| 03 | http://localhost:8081/session/chat?session=meera-1&message=Hi, I'm Meera. My home loan instalment is 18,450 rupees, due on the 5th of every month. |
+| 03 | http://localhost:8081/session/chat?session=meera-1&message=How much is my instalment, and when is it due? |
+| 03 | http://localhost:8081/session/history?session=meera-1 |
+| 04 | http://localhost:8081/session/filter?session=ravi-1&message=My debit card 4532 7788 1290 5561 was declined at a petrol pump. Why could that be? |
+| 04 | http://localhost:8081/session/filter?session=asha-1&message=Which account did I tell you about earlier?&window=2 |
+| 05 | http://localhost:8081/session/compact?session=kiran-1&message=I'm Kiran. I'm planning to buy a flat in Kharghar for 85 lakh rupees. |
+| 05 | http://localhost:8081/session/compact/log?session=kiran-1 |
+| 06 | http://localhost:8081/session/recall?session=farah-1&message=What was my landlord's name again, and how much did I send him? |
+| 06 | http://localhost:8081/session/recall/view?session=farah-1 |
+| 07 | http://localhost:8081/session/system/open?session=vikram-1&language=Hindi |
+| 07 | http://localhost:8081/session/system/chat?session=vikram-1&message=Is a fixed deposit a good option for me? |
+| 08 | http://localhost:8081/session/db/chat?session=sunil-1&message=I'd like to increase my credit card limit to 3 lakh rupees. |
+| 08 | http://localhost:8081/session/db/rows?session=sunil-1 |
+| 09 | http://localhost:8081/migrate/session?conversation=rohan-1&message=When does my deposit mature? |
+| 09 | http://localhost:8081/migrate/stored?conversation=rohan-1 |
+| 10 | http://localhost:8081/helpdesk/index.html |
+
+Lectures 05 and 06 need a few messages in the same session before compaction runs (more than three turns for 05, more than two for 06).
 
 ## Requirements
 
