@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Floor Bank policy search</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 30px; background: #f5f6f8; color: #222; }
+  .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 18px; }
+  .hit h3 { margin: 0 0 6px; }
+  .meta { font-size: 13px; color: #666; margin-bottom: 8px; }
+  .score { float: right; font-weight: bold; color: #1a7f37; }
+  input, select, button { font-size: 15px; padding: 8px; }
+  #query { width: 55%; }
+</style>
+</head>
+<body>
+<h2>Floor Bank policy search</h2>
+<div class="card">
+  <input id="query" placeholder="Ask about a bank policy">
+  <select id="category">
+    <option value="">All categories</option>
+    <option>accounts</option>
+    <option>cards</option>
+    <option>loans</option>
+    <option>digital</option>
+  </select>
+  <button id="search">Search</button>
+</div>
+<div id="results"></div>
+<script>
+const $ = id => document.getElementById(id);
+
+function show(hits) {
+  $('results').innerHTML = '';
+  if (hits.length === 0) {
+    $('results').innerHTML = '<div class="card">No matching policy. Please contact your branch.</div>';
+  }
+  for (const hit of hits) {
+    const div = document.createElement('div');
+    div.className = 'card hit';
+    div.innerHTML = '<span class="score"></span><h3></h3><div class="meta"></div><div class="text"></div>';
+    div.querySelector('.score').textContent = hit.score.toFixed(3);
+    div.querySelector('h3').textContent = hit.title;
+    div.querySelector('.meta').textContent = hit.code + ' · ' + hit.category;
+    div.querySelector('.text').textContent = hit.text;
+    $('results').appendChild(div);
+  }
+}
+
+$('search').onclick = async () => {
+  const q = new URLSearchParams({ query: $('query').value, category: $('category').value });
+  show(await (await fetch('/policy-search/search?' + q)).json());
+};
+</script>
+</body>
+</html>
