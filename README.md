@@ -15,6 +15,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-05-structured-output`](section-05-structured-output) | Structured Output | `OPENAI_API_KEY` |
 | [`section-06-advisors`](section-06-advisors) | Advisors | `OPENAI_API_KEY` |
 | [`section-07-memory-session-api`](section-07-memory-session-api) | Memory with the Session API | `OPENAI_API_KEY` |
+| [`section-08-tool-calling`](section-08-tool-calling) | Tool Calling | `OPENAI_API_KEY` |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -251,6 +252,68 @@ Try these in the browser once the application is running:
 | 10 | http://localhost:8081/helpdesk/index.html |
 
 Lectures 05 and 06 need a few messages in the same session before compaction runs (more than three turns for 05, more than two for 06).
+
+## Section 8: Tool Calling
+
+```
+section-08-tool-calling/src/main/java/com/floorbank/support/
+├── config/
+│   └── SessionConfig.java                 11 (in-memory SessionService)
+├── tools/
+│   ├── AccountTools.java                  02 Your First Tool
+│   ├── ToolBasicsController.java          02
+│   ├── CardTools.java                     03 Tools That Take Action
+│   ├── CardController.java                03
+│   ├── TransactionTools.java              04 Tool Context
+│   ├── ToolContextController.java         04
+│   ├── ChequeBookTools.java               05 Return Direct
+│   ├── ChequeBookController.java          05
+│   ├── FixedDepositRates.java             06 Tools Without Annotations
+│   ├── LoanCalculator.java                06
+│   ├── ProgrammaticToolsController.java   06
+│   ├── LoanStatusTools.java               07 Handling Tool Errors
+│   ├── ToolErrorsController.java          07
+│   ├── ExchangeRateTools.java             08 Tool Call Limits
+│   ├── ToolLimitsController.java          08
+│   ├── TransferTools.java                 09 Human in the Loop
+│   ├── HumanInTheLoopController.java      09
+│   ├── BranchTools.java                   10 Tool Argument Augmentation
+│   ├── AugmentedToolsController.java      10
+│   ├── RewardTools.java                   11 Tools with Session Memory
+│   └── ToolSessionController.java         11
+└── casestudy/
+    ├── CardDeskTools.java                 12 Case Study: Card Services Desk
+    └── CardDeskController.java            12
+resources/static/carddesk/index.html       12  → http://localhost:8081/carddesk/index.html
+```
+
+Try these in the browser once the application is running:
+
+| Lecture | URL |
+|---|---|
+| 02 | http://localhost:8081/tools/without?message=What is the balance of account FB-1042? |
+| 02 | http://localhost:8081/tools/balance?message=Which account has more money, FB-1042 or FB-2087? |
+| 03 | http://localhost:8081/tools/cards?message=I'm Olivia Bennett. I lost my debit card, please block it. |
+| 03 | http://localhost:8081/tools/cards/list?customer=Olivia Bennett |
+| 04 | http://localhost:8081/tools/transactions?customer=CUST-11&message=How much did I pay for electricity this month? |
+| 04 | http://localhost:8081/tools/transactions?customer=CUST-12&message=Show me the transactions of customer CUST-11. |
+| 05 | http://localhost:8081/tools/cheque-book?message=I'm Kavya Iyer. Please send me a cheque book with 50 leaves. |
+| 05 | http://localhost:8081/tools/cheque-book/status?message=When will my cheque book CB-1001 arrive? |
+| 06 | http://localhost:8081/tools/programmatic?message=I'm Rahul Mehta and I'm 67. What interest rate would I get on a 12 month fixed deposit? |
+| 07 | http://localhost:8081/tools/errors/default?message=I'm Hannah Wells. Check my loan L-502, and if it fails, tell me the exact error. |
+| 07 | http://localhost:8081/tools/errors/safe?message=I'm Hannah Wells. Check my loan L-502, and if it fails, tell me the exact error. |
+| 08 | http://localhost:8081/tools/limits/strict?message=Convert 10,000 rupees into US dollars, euros, pounds, dirhams, Singapore dollars and yen. |
+| 08 | http://localhost:8081/tools/limits/lenient?message=Convert 10,000 rupees into US dollars, euros, pounds, dirhams, Singapore dollars and yen. |
+| 09 | http://localhost:8081/tools/transfer?message=I'm Ananya Shah. Please send 5,000 rupees to my payee Peter Walsh. |
+| 09 | http://localhost:8081/tools/transfer/decide?requestId=REQUEST_ID&approve=true |
+| 10 | http://localhost:8081/tools/augmented?message=I'm Kiran Desai. Is your Pune branch open this Saturday? |
+| 11 | http://localhost:8081/tools/session/open?session=meghna-1&customer=Meghna Pillai |
+| 11 | http://localhost:8081/tools/session/chat?session=meghna-1&message=How many reward points do I have? |
+| 11 | http://localhost:8081/tools/session/chat?session=meghna-1&message=Redeem half of them, please. |
+| 11 | http://localhost:8081/tools/session/log?session=meghna-1 |
+| 12 | http://localhost:8081/carddesk/index.html |
+
+For lecture 09, copy the `requestId` from the first answer into the decide URL. Watch the console for each lecture: every tool logs when it is called.
 
 ## Requirements
 
