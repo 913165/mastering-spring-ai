@@ -1,0 +1,26 @@
+{
+  "updated": "2026-12-01",
+  "offers": [
+    {
+      "code": "HL-PUN-01",
+      "product": "Home loan",
+      "city": "Pune",
+      "rate": 8.4,
+      "description": "Floating rate home loan for salaried customers, up to 30 years, with no prepayment charge."
+    },
+    {
+      "code": "CL-DEL-02",
+      "product": "Car loan",
+      "city": "Delhi",
+      "rate": 9.1,
+      "description": "New car loan for up to 7 years, covering up to 90 percent of the on-road price."
+    },
+    {
+      "code": "PL-MUM-03",
+      "product": "Personal loan",
+      "city": "Mumbai",
+      "rate": 11.5,
+      "description": "Personal loan up to 15 lakh rupees for salaried customers earning at least 25,000 rupees a month."
+    }
+  ]
+}
