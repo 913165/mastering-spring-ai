@@ -21,6 +21,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-11-rag-and-metadata-filters`](section-11-rag-and-metadata-filters) | RAG and Metadata Filters | `OPENAI_API_KEY` (and Docker for pg vector and Redis) |
 | [`section-12-image-generation-and-audio`](section-12-image-generation-and-audio) | Image Generation and Audio | `OPENAI_API_KEY` |
 | [`section-13-decision-models`](section-13-decision-models) | Decision Models | `OPENAI_API_KEY` |
+| [`section-14-model-context-protocol`](section-14-model-context-protocol) | Model Context Protocol (MCP) | `OPENAI_API_KEY` |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -670,6 +671,42 @@ Try these in the browser once the application is running:
 | 11 | http://localhost:8081/disputes/route?amount=8750&merchant=Seaview Residency Goa&message=I paid for a hotel once, but my statement shows the same amount taken twice on the same day. |
 | 11 | http://localhost:8081/disputes/route?amount=1499&merchant=PlayZone Games&message=I don't remember this charge at all. Maybe my son used my card for a game, I'm not sure. |
 | 11 | http://localhost:8081/disputes/route?amount=2999&merchant=UrbanThread&message=The shop said they'd return my money for the jacket I sent back last month, but nothing has come. |
+
+## Section 14: Model Context Protocol (MCP)
+
+The application is an MCP server at `http://localhost:8081/mcp` (streamable HTTP), and also an MCP client that connects to that same server, so `ChatClient` can use the server's tools. `spring.ai.mcp.client.initialized=false` makes the client connect on first use, after the server is up.
+
+```
+section-14-model-context-protocol/
+└── src/main/java/com/floorbank/support/mcp/
+    ├── BranchMcpTools.java         04 Your First MCP Server (find_branches, fixed_deposit_rate)
+    ├── McpChatController.java      06 Calling MCP Tools from ChatClient
+    ├── BranchMcpResources.java     07 Resources and Prompts (rate card, branch details template)
+    ├── ReplyMcpPrompts.java        07 Resources and Prompts (complaint-reply prompt)
+    ├── BranchMcpCompletions.java   08 Completions, Progress and Logging
+    ├── StatementMcpTools.java      08 Completions, Progress and Logging (prepare_statement)
+    ├── McpClientEvents.java        08 Completions, Progress and Logging (client log and progress handlers)
+    ├── BranchVisitMcpTools.java    09 Elicitation and Sampling
+    ├── McpSamplingHandler.java     09 Elicitation and Sampling (client sampling handler)
+    └── BranchOpsMcpServer.java     12 Case Study: Branch Operations MCP Server
+```
+
+Lectures 01 to 03 have no code. Lectures 05, 07, 08, 09 and 12 also use the **MCP Inspector**: run `npx @modelcontextprotocol/inspector`, add a server with transport streamable HTTP and URL `http://localhost:8081/mcp`, and connect. Elicitation (`book_branch_visit`) only works from the Inspector, because the Spring AI client does not offer elicitation.
+
+Lecture 10 changes `spring.ai.mcp.server.protocol` to `STATELESS` and then to `MODERN`; for `MODERN` the client also needs `spring.ai.mcp.client.streamable-http.connections.floor-bank.protocol=MODERN`. Lecture 11 packages the app (`mvnw package`) and adds an stdio connection that starts the jar with `--spring.ai.mcp.server.stdio=true --spring.main.web-application-type=none --spring.main.banner-mode=off --logging.threshold.console=OFF`. Both lectures switch back to the settings in this folder at the end.
+
+Try these in the browser once the application is running:
+
+| Lecture | URL |
+|---|---|
+| 06 | http://localhost:8081/mcp-chat/tools |
+| 06 | http://localhost:8081/mcp-chat/ask?question=I'm Kiran Patil. Which Floor Bank branch in Navi Mumbai is open on Saturday, and until when? |
+| 06 | http://localhost:8081/mcp-chat/ask?question=I'm Oliver Grant, I'm 64. What rate do I get on a fixed deposit for 30 months? |
+| 06 | http://localhost:8081/mcp-chat/ask?question=Can I open a fixed deposit for 7 years? |
+| 08 | http://localhost:8081/mcp-chat/ask?question=I'm Deepak Rao. Please prepare a statement for my account FB-1029-4471 for the last 4 months. |
+| 09 | http://localhost:8081/mcp-chat/ask?question=Draft a reply to this complaint from Meera Iyer: The ATM at your Powai branch took my card and nobody at the counter helped me for an hour. |
+| 12 | http://localhost:8081/mcp-chat/ask?question=I'm Sanjay Kulkarni from branch operations. What is the cash position at Powai (FB-MUM-022) and Vashi (FB-NMU-031)? |
+| 12 | http://localhost:8081/mcp-chat/ask?question=I'm Laura Bennett from branch operations. Powai's cash is low. Raise a high priority ticket for an extra cash delivery to FB-MUM-022. |
 
 ## Requirements
 
