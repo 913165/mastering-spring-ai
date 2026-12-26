@@ -18,6 +18,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-08-tool-calling`](section-08-tool-calling) | Tool Calling | `OPENAI_API_KEY` |
 | [`section-09-efficient-tool-use`](section-09-efficient-tool-use) | Efficient Tool Use with ToolSearchTool | `OPENAI_API_KEY` |
 | [`section-10-vector-databases`](section-10-vector-databases) | Vector Databases | `OPENAI_API_KEY` (and Docker for pg vector) |
+| [`section-11-rag-and-metadata-filters`](section-11-rag-and-metadata-filters) | RAG and Metadata Filters | `OPENAI_API_KEY` (and Docker for pg vector and Redis) |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -440,8 +441,108 @@ Try these in the browser once the application is running:
 | 11 | http://localhost:8081/policy-search/load |
 | 11 | http://localhost:8081/policysearch/index.html |
 
+## Section 11: RAG and Metadata Filters
+
+Builds on Section 10 (same `compose.yaml` and `PgVectorConfig`). Adds the document readers (`spring-ai-pdf-document-reader`, `spring-ai-markdown-document-reader`, `spring-ai-tika-document-reader`, `spring-ai-jsoup-document-reader`), `spring-ai-vector-store-advisor` for the `QuestionAnswerAdvisor`, `spring-ai-rag` for modular RAG, and for the semantic cache `spring-ai-redis-semantic-cache`, `spring-ai-autoconfigure-vector-store-redis-semantic-cache`, `spring-ai-transformers` and `spring-boot-starter-data-redis`.
+
+```
+section-11-rag-and-metadata-filters/
+├── compose.yaml                             pg vector (port 5433)
+├── compose-redis.yaml                       17 Semantic Caching (redis:8 on port 6379)
+└── src/main/java/com/floorbank/support/
+    ├── vector/PgVectorConfig.java           the pg vector store from Section 10
+    ├── etl/
+    │   ├── DocumentBasicsController.java    02 The ETL Pipeline and the Document Class
+    │   ├── PolicyIngestController.java      03 ETL Pipeline Example
+    │   ├── ReadersController.java           04 Readers: PDF and JSON
+    │   ├── MoreReadersController.java       05 Readers: Markdown, Tika and HTML
+    │   ├── ChunkingController.java          06 Splitting with Chunk Overlap
+    │   └── EnrichedIngestController.java    07 Metadata Enrichment
+    ├── filters/
+    │   ├── OfferCatalog.java                08 Why Filters: Searching without Metadata
+    │   ├── OfferStore.java                  08
+    │   ├── OfferSearchController.java       08
+    │   ├── FilterExpressionController.java  09 Filter Expressions: Text and Builder
+    │   ├── CombinedFilterController.java    10 Combining Filters: and, or, and Grouping
+    │   ├── RangeListController.java         11 Ranges, Lists and Null Checks
+    │   └── UserFilterController.java        12 Filters from User Input
+    ├── rag/
+    │   ├── RagBasicsController.java         13 RAG Concepts
+    │   ├── PolicyAdvisorController.java     14 QuestionAnswerAdvisor
+    │   ├── ModularRagController.java        15 Modular RAG
+    │   ├── ScopedRagController.java         16 Filtering at Question Time
+    │   └── CachedRagController.java         17 Semantic Caching
+    └── assistant/
+        └── PolicyAssistantController.java   18 Case Study: Policy Assistant
+resources/docs/                              policy files for the readers and the etl pipeline
+```
+
+Lecture 01 (Introduction) has no code.
+
+**Docker:** start Docker Desktop before running the application. `spring.docker.compose.file` lists both compose files, so pg vector and Redis start together. The first start downloads the Redis image.
+
+```properties
+spring.docker.compose.file=compose.yaml,compose-redis.yaml
+spring.data.redis.client-type=jedis
+spring.ai.vectorstore.redis.semantic-cache.similarity-threshold=0.9
+logging.level.org.springframework.ai.vectorstore.redis=DEBUG
+```
+
+The semantic cache scores similarity as (1 + cosine) / 2, so 0.9 means a cosine of 0.8. The DEBUG line shows the cache scores in the console; remove it when you no longer need it.
+
+Try these in the browser once the application is running:
+
+| Lecture | URL |
+|---|---|
+| 02 | http://localhost:8081/etl/document?text=Branch note: Karthik Rao asked to close his recurring deposit early.&product=deposits&city=Chennai |
+| 02 | http://localhost:8081/etl/pipeline |
+| 03 | http://localhost:8081/etl/ingest |
+| 03 | http://localhost:8081/etl/search?query=I'm Deepak Joshi. Can I pay off my home loan early without a charge? |
+| 04 | http://localhost:8081/readers/pdf |
+| 04 | http://localhost:8081/readers/json |
+| 05 | http://localhost:8081/readers/markdown |
+| 05 | http://localhost:8081/readers/office |
+| 05 | http://localhost:8081/readers/html |
+| 06 | http://localhost:8081/etl/split?minChars=100&overlap=15 |
+| 06 | http://localhost:8081/etl/split/find?query=I'm Emily Clarke. How much is an RTGS transfer at a branch?&minChars=100&overlap=15 |
+| 07 | http://localhost:8081/etl/enriched/ingest |
+| 07 | http://localhost:8081/etl/enriched/search?query=I'm Amelia Grant. How much is a new debit card if mine is damaged? |
+| 08 | http://localhost:8081/offers/load |
+| 08 | http://localhost:8081/offers/search?query=I'm Rahul Desai from Pune. What home loan rate can I get? |
+| 09 | http://localhost:8081/offers/filter/text?query=I'm Rahul Desai from Pune. What home loan rate can I get?&filter=city == 'Pune' |
+| 09 | http://localhost:8081/offers/filter/builder?query=I'm Grace Turner, 67, living in Delhi. Which fixed deposit suits me?&city=Delhi |
+| 09 | http://localhost:8081/offers/filter/compare |
+| 10 | http://localhost:8081/offers/combined/and?query=I'm Kavita Rao, salaried, in Delhi. Which loans can I get?&city=Delhi&segment=salaried |
+| 10 | http://localhost:8081/offers/combined/or?query=I'm Oliver Bennett, moving from Pune to Mumbai. What home loans do you have?&city=Pune&otherCity=Mumbai |
+| 10 | http://localhost:8081/offers/combined/group?query=I'm a senior citizen. Where can I keep my savings safely? |
+| 11 | http://localhost:8081/offers/range?query=I'm Priyanka Shah. I want a loan with a rate between 8 and 9 percent.&minRate=8&maxRate=9 |
+| 11 | http://localhost:8081/offers/list?query=I'm Jack Wilson, a student. What can I open in Pune or Chennai?&cities=Pune,Chennai&notSegment=business |
+| 11 | http://localhost:8081/offers/festive/load |
+| 11 | http://localhost:8081/offers/festive?query=Any festive offers? (fails on pg vector: null checks are not supported) |
+| 11 | http://localhost:8081/offers/festive/ending?query=Any festive offers?&date=2027-01-31 |
+| 12 | http://localhost:8081/offers/user/unsafe?query=I'm Sneha Iyer from Pune. Which home loan suits me?&city=Pune' \|\| city == 'Mumbai |
+| 12 | http://localhost:8081/offers/user/safe?query=I'm Sneha Iyer from Pune. Which home loan suits me?&city=Pune |
+| 12 | http://localhost:8081/offers/user/ask?question=I'm Thomas Clarke, a senior citizen living in Delhi. Where can I keep my savings safely? |
+| 13 | http://localhost:8081/rag/plain?question=I'm Arjun Menon. I lost my Floor Bank debit card. What does a replacement cost? |
+| 13 | http://localhost:8081/rag/manual?question=I'm Arjun Menon. I lost my Floor Bank debit card. What does a replacement cost? |
+| 14 | http://localhost:8081/rag/advisor?question=I'm Rohan Desai. Is there a fee if I miss a home loan instalment? |
+| 14 | http://localhost:8081/rag/advisor/helpdesk?question=I'm Lucy Harper. Can I book a train ticket through Floor Bank? |
+| 15 | http://localhost:8081/rag/modular/naive?question=मैं काव्या रेड्डी हूँ। मेरा डेबिट कार्ड खो गया है। नया कार्ड कितने का मिलेगा? |
+| 15 | http://localhost:8081/rag/modular/advanced?question=मैं काव्या रेड्डी हूँ। मेरा डेबिट कार्ड खो गया है। नया कार्ड कितने का मिलेगा? |
+| 16 | http://localhost:8081/rag/scoped/all?question=I'm Neha Kapoor. What charges should I know about? |
+| 16 | http://localhost:8081/rag/scoped/page?question=I'm Neha Kapoor. What charges should I know about?&product=home loan |
+| 16 | http://localhost:8081/rag/scoped/customer?question=I'm William Scott. What charges should I know about?&products=savings account,debit card |
+| 17 | http://localhost:8081/rag/cached/clear |
+| 17 | http://localhost:8081/rag/cached?question=What is the late fee for a missed home loan instalment? |
+| 17 | http://localhost:8081/rag/cached?question=What's the late fee if I miss a home loan instalment? |
+| 18 | http://localhost:8081/policy-assistant/ingest |
+| 18 | http://localhost:8081/policy-assistant/ask?question=Can I pay off my home loan early?&product=home loan |
+| 18 | http://localhost:8081/policy-assistant/ask?question=Is there a fee for paying my home loan off early?&product=home loan |
+
+Run lecture 03 (`/etl/ingest`) before 13 to 17, since they search the `policy_chunks` table, and lecture 07 before 16.
+
 ## Requirements
 
 - JDK 25 or later
 - Maven (IntelliJ IDEA includes it)
-- Docker Desktop (Section 10 only)
+- Docker Desktop (Sections 10 and 11)
