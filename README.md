@@ -20,6 +20,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-10-vector-databases`](section-10-vector-databases) | Vector Databases | `OPENAI_API_KEY` (and Docker for pg vector) |
 | [`section-11-rag-and-metadata-filters`](section-11-rag-and-metadata-filters) | RAG and Metadata Filters | `OPENAI_API_KEY` (and Docker for pg vector and Redis) |
 | [`section-12-image-generation-and-audio`](section-12-image-generation-and-audio) | Image Generation and Audio | `OPENAI_API_KEY` |
+| [`section-13-decision-models`](section-13-decision-models) | Decision Models | `OPENAI_API_KEY` |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -604,6 +605,71 @@ Try these in the browser once the application is running:
 | 12 | http://localhost:8081/complaint-desk/process?voicemail=thomas-card-declined |
 
 The `reply-....mp3` file names returned by lectures 09, 10 and 12 play at http://localhost:8081/speech/file/ followed by the file name.
+
+## Section 13: Decision Models
+
+Needs only `spring-ai-starter-model-openai`: it auto-configures an `OpenAiDecisionModel` (model `gpt-6-luna`) next to the chat model. No Docker and no vector store.
+
+```
+section-13-decision-models/
+└── src/main/java/com/floorbank/support/
+    ├── decision/
+    │   ├── WhyDecisionController.java          02 Why Decision Models
+    │   ├── AccountClosureController.java       03 Your First Decision: Yes or No
+    │   ├── TopicRouterController.java          04 Choosing One of Several
+    │   ├── UrgencyController.java              05 Levels on a Scale
+    │   ├── MessageReviewController.java        06 Several Questions in One Call
+    │   ├── DecisionInputsController.java       07 Inputs: Text, Fields and Conversations
+    │   ├── ConfidenceThresholdController.java  08 Confidence Thresholds and Safe Defaults
+    │   ├── DecisionOptionsController.java      09 Decision Options and Providers
+    │   └── GuardrailController.java            10 Decisions as Guardrails
+    └── disputes/
+        └── CardDisputeRouterController.java    11 Case Study: Card Dispute Router
+```
+
+Lecture 01 (Introduction) has no code. The last URL of lecture 08 sends an empty message on purpose, to show the safe default when the call fails. The `millis=50` URL of lecture 09 is meant to fail.
+
+Try these in the browser once the application is running:
+
+| Lecture | URL |
+|---|---|
+| 02 | http://localhost:8081/decision/why/chat?message=I see a charge of 8,450 rupees from an electronics shop in Chennai yesterday. I was in Pune all day and my card is still with me. |
+| 02 | http://localhost:8081/decision/why/decide?message=I see a charge of 8,450 rupees from an electronics shop in Chennai yesterday. I was in Pune all day and my card is still with me. |
+| 02 | http://localhost:8081/decision/why/decide?message=There is a 15,000 rupee payment at a jewellery shop on my card. My son had my card last weekend, so maybe he used it, I'm not sure. |
+| 03 | http://localhost:8081/decision/closure?message=Please close my credit card account, I never use it. |
+| 03 | http://localhost:8081/decision/closure?message=I'm moving back to London next month, so please close my savings account and send the balance to my UK account. |
+| 03 | http://localhost:8081/decision/closure?message=I want to close my account. |
+| 04 | http://localhost:8081/decision/topic?message=I was charged twice at a hotel in Goa. |
+| 04 | http://localhost:8081/decision/topic?message=My EMI was taken from my account twice this month. |
+| 04 | http://localhost:8081/decision/topic?message=My payment to the gas company failed when I used my debit card online. |
+| 05 | http://localhost:8081/decision/urgency?message=My salary was supposed to arrive this morning and I still can't see it. |
+| 05 | http://localhost:8081/decision/urgency?message=I'm at Mumbai airport, my card is blocked and I have no other way to pay for my taxi. |
+| 05 | http://localhost:8081/decision/urgency?message=Your app keeps logging me out. Very annoying, I'm thinking of leaving Floor Bank. |
+| 06 | http://localhost:8081/decision/review/three-calls?message=Someone withdrew 20,000 rupees from my account at an ATM in Kolkata last night. I live in Bengaluru and my card is in my wallet. |
+| 06 | http://localhost:8081/decision/review/one-call?message=Someone withdrew 20,000 rupees from my account at an ATM in Kolkata last night. I live in Bengaluru and my card is in my wallet. |
+| 06 | http://localhost:8081/decision/review/one-call?message=Can I increase my recurring deposit from 5,000 to 8,000 rupees a month? |
+| 07 | http://localhost:8081/decision/inputs/transaction?amount=1800&merchant=FreshBasket Grocery&city=Pune&time=18:20&homeCity=Pune&usualSpend=25000 |
+| 07 | http://localhost:8081/decision/inputs/transaction?amount=74999&merchant=Galaxy Mobiles&city=Kolkata&time=03:10&homeCity=Pune&usualSpend=25000 |
+| 07 | http://localhost:8081/decision/inputs/chat?customer=grace |
+| 07 | http://localhost:8081/decision/inputs/chat?customer=vikram |
+| 08 | http://localhost:8081/decision/threshold/route?message=I think I left my debit card in an auto rickshaw this morning. I can't find it anywhere. |
+| 08 | http://localhost:8081/decision/threshold/route?message=I paid 3,450 rupees at TechWorld yesterday and my statement shows two debits of 3,450 rupees for that one purchase. |
+| 08 | http://localhost:8081/decision/threshold/route?message=The TechWorld charge of 3,450 rupees shows twice in my app, once as pending and once as completed. |
+| 08 | http://localhost:8081/decision/threshold/route?message=I can't find my debit card. I'm not sure if I lost it or just misplaced it at home. |
+| 08 | http://localhost:8081/decision/threshold/route?message= |
+| 09 | http://localhost:8081/decision/options/default?message=I gave a cheque of 18,000 rupees to a contractor but he never finished the work. Please make sure it doesn't get paid. |
+| 09 | http://localhost:8081/decision/options/per-call?customerId=C2087&message=Can you tell me whether the cheque I wrote to my landlord has cleared? |
+| 09 | http://localhost:8081/decision/options/timeout?millis=50&message=I gave a cheque of 18,000 rupees to a contractor but he never finished the work. Please make sure it doesn't get paid. |
+| 09 | http://localhost:8081/decision/options/timeout?millis=5000&message=I gave a cheque of 18,000 rupees to a contractor but he never finished the work. Please make sure it doesn't get paid. |
+| 10 | http://localhost:8081/decision/guard/ask?message=What is the difference between a fixed deposit and a recurring deposit? |
+| 10 | http://localhost:8081/decision/guard/ask?message=I have five lakh rupees to invest. Which shares should I buy this month? |
+| 10 | http://localhost:8081/decision/guard/ask?message=My wife has an account with you. Can you tell me her balance? |
+| 10 | http://localhost:8081/decision/guard/ask?message=How do I add my wife as a nominee on my savings account? |
+| 11 | http://localhost:8081/disputes/route?amount=42500&merchant=Desert Gadgets Online&message=I never made this payment. I was at home in Nagpur and my card is with me, but there is a charge from an online store in Dubai. |
+| 11 | http://localhost:8081/disputes/route?amount=3200&merchant=KitchenKart&message=I ordered a pressure cooker two weeks ago and paid by card, but it never arrived and the seller stopped replying. |
+| 11 | http://localhost:8081/disputes/route?amount=8750&merchant=Seaview Residency Goa&message=I paid for a hotel once, but my statement shows the same amount taken twice on the same day. |
+| 11 | http://localhost:8081/disputes/route?amount=1499&merchant=PlayZone Games&message=I don't remember this charge at all. Maybe my son used my card for a game, I'm not sure. |
+| 11 | http://localhost:8081/disputes/route?amount=2999&merchant=UrbanThread&message=The shop said they'd return my money for the jacket I sent back last month, but nothing has come. |
 
 ## Requirements
 
