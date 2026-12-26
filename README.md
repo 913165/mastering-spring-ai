@@ -19,6 +19,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-09-efficient-tool-use`](section-09-efficient-tool-use) | Efficient Tool Use with ToolSearchTool | `OPENAI_API_KEY` |
 | [`section-10-vector-databases`](section-10-vector-databases) | Vector Databases | `OPENAI_API_KEY` (and Docker for pg vector) |
 | [`section-11-rag-and-metadata-filters`](section-11-rag-and-metadata-filters) | RAG and Metadata Filters | `OPENAI_API_KEY` (and Docker for pg vector and Redis) |
+| [`section-12-image-generation-and-audio`](section-12-image-generation-and-audio) | Image Generation and Audio | `OPENAI_API_KEY` |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -540,6 +541,69 @@ Try these in the browser once the application is running:
 | 18 | http://localhost:8081/policy-assistant/ask?question=Is there a fee for paying my home loan off early?&product=home loan |
 
 Run lecture 03 (`/etl/ingest`) before 13 to 17, since they search the `policy_chunks` table, and lecture 07 before 16.
+
+## Section 12: Image Generation and Audio
+
+Needs only `spring-ai-starter-model-openai`: the image, transcription, speech and moderation models are all auto-configured. No Docker and no vector store.
+
+```
+section-12-image-generation-and-audio/
+└── src/main/
+    ├── java/com/floorbank/support/
+    │   ├── vision/
+    │   │   ├── ImageQuestionController.java        02 Sending Images to a Chat Model
+    │   │   └── ChequeReaderController.java         03 Reading a Photo into Structured Output
+    │   ├── images/
+    │   │   ├── ImageBasicsController.java          04 The ImageModel API
+    │   │   ├── BannerController.java               05 Generating Images with OpenAI
+    │   │   └── ImageQualityController.java         06 Image Options: Size, Quality and Format
+    │   ├── audio/
+    │   │   ├── VoicemailController.java            07 Audio Transcription: Speech to Text
+    │   │   ├── TranscriptionOptionsController.java 08 Transcription Options
+    │   │   ├── SpokenReplyController.java          09 Text to Speech: The TextToSpeechModel API
+    │   │   └── SpeechOptionsController.java        10 Voices, Formats and Streaming Speech
+    │   ├── moderation/
+    │   │   └── MessageModerationController.java    11 Moderation Models
+    │   └── complaintdesk/
+    │       └── VoiceComplaintDeskController.java   12 Case Study: Voice Complaint Desk
+    └── resources/static/
+        ├── photos/                                 card, ATM and cheque photos (drawn for the course)
+        └── voicemails/                             customer voicemails (made with stock voices)
+```
+
+Lecture 01 (Introduction) has no code. Generated images are saved in `generated-images/` and spoken replies in `generated-audio/`, next to the project. Image generation is the slowest and most costly call here, so try the image URLs a few at a time.
+
+Try these in the browser once the application is running:
+
+| Lecture | URL |
+|---|---|
+| 02 | http://localhost:8081/vision/ask?photo=damaged-card-front&question=I'm Ritika Sharma. My card is cracked. Can I still use it? |
+| 02 | http://localhost:8081/vision/ask?photo=atm-error&question=I'm Daniel Hughes. What does this ATM screen mean? |
+| 02 | http://localhost:8081/vision/ask/both-sides?question=Is this card damaged on either side? |
+| 03 | http://localhost:8081/vision/cheque?photo=cheque-anjali |
+| 03 | http://localhost:8081/vision/cheque?photo=cheque-george |
+| 04 | http://localhost:8081/images/generate?prompt=A young couple holding the keys to their first flat in Pune, warm evening light |
+| 05 | http://localhost:8081/images/banner?scene=a gold loan offer for Diwali, a grandmother lighting diyas with her grandson&format=wide&quality=medium |
+| 05 | http://localhost:8081/images/banner?scene=a fixed deposit offer, a retired couple having tea in a garden&format=square&quality=low |
+| 06 | http://localhost:8081/images/compare?scene=A home loan banner for an Indian bank: a young couple in Nagpur holding the keys to their first flat, no words or letters |
+| 07 | http://localhost:8081/voicemails/priya-bill-payment.mp3 |
+| 07 | http://localhost:8081/voicemail/text?voicemail=priya-bill-payment |
+| 07 | http://localhost:8081/voicemail/transcribe?voicemail=oliver-debit-card |
+| 08 | http://localhost:8081/voicemail/hinted?voicemail=oliver-debit-card&hint=false |
+| 08 | http://localhost:8081/voicemail/hinted?voicemail=oliver-debit-card&hint=true |
+| 08 | http://localhost:8081/voicemail/timeline?voicemail=rahul-neft-transfer |
+| 09 | http://localhost:8081/speech/say?text=Hello Oliver, this is Floor Bank. Your new debit card is on its way. |
+| 09 | http://localhost:8081/speech/reply?name=Priya&topic=bill-payment |
+| 10 | http://localhost:8081/speech/voice?name=Anita&voice=coral&speed=0.9 |
+| 10 | http://localhost:8081/speech/voice?name=Edward&voice=onyx |
+| 10 | http://localhost:8081/speech/formats?name=Anita |
+| 10 | http://localhost:8081/speech/stream-timing?name=Edward |
+| 11 | http://localhost:8081/moderation/check?message=My card has been blocked for the third time this month. I am really fed up with this! |
+| 11 | http://localhost:8081/moderation/complaint?name=George&message=If my refund isn't back by Friday, I'll come to your branch and smash every window. |
+| 12 | http://localhost:8081/complaint-desk/process?voicemail=priya-bill-payment |
+| 12 | http://localhost:8081/complaint-desk/process?voicemail=thomas-card-declined |
+
+The `reply-....mp3` file names returned by lectures 09, 10 and 12 play at http://localhost:8081/speech/file/ followed by the file name.
 
 ## Requirements
 
