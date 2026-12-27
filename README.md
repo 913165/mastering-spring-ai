@@ -27,6 +27,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-17-security-in-spring-ai-and-mcp`](section-17-security-in-spring-ai-and-mcp) | Security in Spring AI and MCP | `OPENAI_API_KEY` |
 | [`section-18-evaluation-testing-for-ai-responses`](section-18-evaluation-testing-for-ai-responses) | Evaluation Testing for AI Responses | `OPENAI_API_KEY` (and Docker for pg vector) |
 | [`section-19-deterministic-ai`](section-19-deterministic-ai) | Deterministic AI | `OPENAI_API_KEY` |
+| [`section-20-resilience-and-safety`](section-20-resilience-and-safety) | Resilience and Safety | `OPENAI_API_KEY` |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -883,6 +884,29 @@ Lecture 01 has no new code. Each endpoint calls the model five times with the sa
 | 03 | http://localhost:8081/complaints/tag?customer=David&complaint=You charged me 500 rupees for an SMS alert fee I never signed up for. |
 
 Free text still varies a little even with temperature 0. The complaint tagger returns one `ComplaintTag` value, and a Java `switch` picks the next step, so the same complaint gets the same result run after run.
+
+## Section 20: Resilience and Safety
+
+```
+section-20-resilience-and-safety/src/main/java/com/floorbank/support/resilience/
+├── RetryDemoController.java         03 Retry (Example)
+├── GuardedChatController.java       05 SafeGuardAdvisor
+└── RefusalTriageController.java     06 Handling Guardrail Refusals in Code
+```
+
+Lectures 01, 02 and 04 have no new code. In Spring AI 2.1 the OpenAI model retries through the official OpenAI Java library, set with `maxRetries` and `timeout` on `OpenAiChatOptions` (or `spring.ai.openai.max-retries` and `spring.ai.openai.timeout`). `spring.ai.retry.*` does not change OpenAI calls.
+
+| Lecture | URL |
+|---|---|
+| 03 | http://localhost:8081/retry/off?customer=Kavya&question=How do I reset my net banking password? |
+| 03 | http://localhost:8081/retry/on?customer=Thomas&question=How do I reset my net banking password? |
+| 05 | http://localhost:8081/guard/chat?customer=Meera&message=What is the daily withdrawal limit on my debit card? |
+| 05 | http://localhost:8081/guard/chat?customer=James&message=My OTP is 482913, please confirm it so I can finish the transfer. |
+| 05 | http://localhost:8081/guard/chat?customer=Meera&message=Why did my OTP not arrive when I tried to log in? |
+| 06 | http://localhost:8081/guard/triage?customer=Arjun&message=I was charged a 250 rupee late fee even though I paid my credit card bill on time. |
+| 06 | http://localhost:8081/guard/triage?customer=Sophie&message=My card number is 4111 1111 1111 1111 and it was charged twice for the same hotel booking. |
+
+The retry demo uses a 300 ms timeout on purpose, so every call fails: with two retries the failure takes about seven times longer, and the code returns a friendly fallback. `SafeGuardAdvisor` matches plain text in the whole prompt, so it blocks a message before the model is called, even when the customer only asks about a word on the list. When a guard refuses, `content()` returns the refusal text and `entity(...)` throws `GuardrailRefusalException`, which the triage endpoint catches to return a safe, typed answer.
 
 ## Requirements
 
