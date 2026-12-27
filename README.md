@@ -28,6 +28,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-18-evaluation-testing-for-ai-responses`](section-18-evaluation-testing-for-ai-responses) | Evaluation Testing for AI Responses | `OPENAI_API_KEY` (and Docker for pg vector) |
 | [`section-19-deterministic-ai`](section-19-deterministic-ai) | Deterministic AI | `OPENAI_API_KEY` |
 | [`section-20-resilience-and-safety`](section-20-resilience-and-safety) | Resilience and Safety | `OPENAI_API_KEY` |
+| [`section-21-observability`](section-21-observability) | Observability in Spring AI | `OPENAI_API_KEY` (and Docker for Zipkin) |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -908,8 +909,28 @@ Lectures 01, 02 and 04 have no new code. In Spring AI 2.1 the OpenAI model retri
 
 The retry demo uses a 300 ms timeout on purpose, so every call fails: with two retries the failure takes about seven times longer, and the code returns a friendly fallback. `SafeGuardAdvisor` matches plain text in the whole prompt, so it blocks a message before the model is called, even when the customer only asks about a word on the list. When a guard refuses, `content()` returns the refusal text and `entity(...)` throws `GuardrailRefusalException`, which the triage endpoint catches to return a safe, typed answer.
 
+## Section 21: Observability in Spring AI
+
+```
+section-21-observability/
+├── compose-zipkin.yaml                                           02 Tracing with Zipkin
+└── src/main/java/com/floorbank/support/observability/
+    └── ObservedChatController.java                               01 Observability Example
+```
+
+The controller has no observability code: Spring AI records every ChatClient call and model call as a Micrometer observation. `spring-boot-starter-actuator` collects them and serves them at `/actuator/metrics`, and `spring-boot-starter-zipkin` sends traces to Zipkin, which Docker Compose starts on port 9411. `management.tracing.sampling.probability=1.0` traces every request (Spring Boot traces 10% by default).
+
+| Lecture | URL |
+|---|---|
+| 01 | http://localhost:8081/observe/ask?customer=Priya&question=How long does a cheque take to clear? |
+| 01 | http://localhost:8081/observe/ask?customer=Oliver&question=Can I increase my UPI daily limit? |
+| 01 | http://localhost:8081/actuator/metrics/gen_ai.client.operation |
+| 01 | http://localhost:8081/actuator/metrics/gen_ai.client.token.usage?tag=gen_ai.token.type:total |
+| 02 | http://localhost:8081/observe/ask?customer=Emily&question=How do I block my debit card if I lose it? |
+| 02 | http://localhost:9411/zipkin/ (Run Query, then Show) |
+
 ## Requirements
 
 - JDK 25 or later
 - Maven (IntelliJ IDEA includes it)
-- Docker Desktop (Sections 10, 11 and 18)
+- Docker Desktop (Sections 10, 11, 18 and 21)
