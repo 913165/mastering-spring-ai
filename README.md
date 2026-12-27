@@ -26,6 +26,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-16-agentic-graphrag`](section-16-agentic-graphrag) | Agentic GraphRAG | `OPENAI_API_KEY` (and Docker for Neo4j) |
 | [`section-17-security-in-spring-ai-and-mcp`](section-17-security-in-spring-ai-and-mcp) | Security in Spring AI and MCP | `OPENAI_API_KEY` |
 | [`section-18-evaluation-testing-for-ai-responses`](section-18-evaluation-testing-for-ai-responses) | Evaluation Testing for AI Responses | `OPENAI_API_KEY` (and Docker for pg vector) |
+| [`section-19-deterministic-ai`](section-19-deterministic-ai) | Deterministic AI | `OPENAI_API_KEY` |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -862,6 +863,26 @@ Lectures 01 and 02 have no new code. Start Docker Desktop first: the app starts 
 | 04 | http://localhost:8081/evaluation/score?question=How much does a replacement debit card cost, and how long does it take to arrive?&answer=A replacement debit card costs 200 rupees. |
 
 For lecture 05, run `PolicyAnswerEvaluationTest` from the run icon next to the class name. Docker Desktop must be running, and the test needs `OPENAI_API_KEY` in its run configuration (in IntelliJ IDEA: Run, Edit Configurations, Edit configuration templates, JUnit). Testcontainers starts its own pg vector container, so the app does not need to be running. If IntelliJ IDEA says the command line is too long, click "Shorten the command line and rerun".
+
+## Section 19: Deterministic AI
+
+```
+section-19-deterministic-ai/src/main/java/com/floorbank/support/deterministic/
+├── RepeatableAnswersController.java   02 How to Get Repeatable Answers
+├── ComplaintTag.java                  03 Deterministic AI Example
+└── ComplaintTaggerController.java     03 Deterministic AI Example
+```
+
+Lecture 01 has no new code. Each endpoint calls the model five times with the same input and reports how many distinct answers came back. `gpt-5.4-mini` is a reasoning model, so it accepts `temperature(0.0)` only together with `reasoningEffort("none")`.
+
+| Lecture | URL |
+|---|---|
+| 02 | http://localhost:8081/repeat/default?question=How should a customer report a lost debit card to Floor Bank? |
+| 02 | http://localhost:8081/repeat/steady?question=How should a customer report a lost debit card to Floor Bank? |
+| 03 | http://localhost:8081/complaints/tag?customer=Ananya&complaint=Someone used my debit card at a petrol pump in Pune at 2 am. I was asleep at home. |
+| 03 | http://localhost:8081/complaints/tag?customer=David&complaint=You charged me 500 rupees for an SMS alert fee I never signed up for. |
+
+Free text still varies a little even with temperature 0. The complaint tagger returns one `ComplaintTag` value, and a Java `switch` picks the next step, so the same complaint gets the same result run after run.
 
 ## Requirements
 
