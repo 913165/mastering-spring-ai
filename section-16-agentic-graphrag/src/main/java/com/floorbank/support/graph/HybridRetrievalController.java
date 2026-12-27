@@ -65,7 +65,7 @@ public class HybridRetrievalController {
         var r = graphDriver.executableQuery("""
                 MATCH (c:Customer)-[:OWNS]->(a:Account {number: $account})-[:OF_PRODUCT]->(p:Product)
                 OPTIONAL MATCH (c)-[:USED]->(:Device)<-[:USED]-(:Customer)-[:OWNS]->(f:Account {status: 'FROZEN'})
-                WITH c, a, p, duration.inDays(a.opened, date()).days AS ageDays, collect(DISTINCT f.number) AS frozenLinks
+                WITH c, a, p, duration.inDays(a.opened, date('2026-12-26')).days AS ageDays, collect(DISTINCT f.number) AS frozenLinks
                 RETURN c.name AS customer, a.status AS status, p.name AS product, ageDays, frozenLinks""")
                 .withParameters(Map.of("account", account)).execute().records().getFirst();
         long ageDays = r.get("ageDays").asLong();
