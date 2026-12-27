@@ -1,6 +1,6 @@
 # Payment agents: course examples
 
-The examples grow one lecture at a time. This version covers **Lectures 1 to 10**.
+The examples grow one lecture at a time. This version covers **Lectures 1 to 13**.
 
 | Lecture | Package | What it shows |
 |---|---|---|
@@ -14,6 +14,9 @@ The examples grow one lecture at a time. This version covers **Lectures 1 to 10*
 | 8. Hooks, interceptors and listeners | `lecture08` | The Lecture 4 investigator with a `ModelCallInterceptor` that masks emails and card numbers before every model call (`PiiMasker`), and an `AgentListener` that writes every tool call to an `AuditLog` |
 | 9. Two ways to run an agent | `lecture09` | The same investigator started with `run(...)` instead of `result(...)`; its `TextDelta` events stream to an `OpsDashboard` as the model writes |
 | 10. Agents across services with A2A | `lecture10` | Our triage agent and a stand-in fraud team agent served over A2A (JSON-RPC) on port 18080, then called back through `A2ARemoteAgent`, using their agent cards |
+| 11. Routing workflow | `lecture11` | A `classify` node asks the model for a typed `Desk`; conditional edges send the original message to exactly one specialist agent (refunds, fraud or technical) |
+| 12. Orchestrator-workers workflow | `lecture12` | The model returns a typed `Plan` that picks only the workers an incident needs; plain Java runs each worker agent, and a last step combines the findings |
+| 13. Evaluator-optimizer workflow | `lecture13` | A writer agent drafts a customer reply, an evaluator agent returns a typed `Review` (score and feedback), and a conditional edge loops back until the score is 4 or more, for at most 3 rounds |
 
 ## Requirements
 
@@ -29,7 +32,7 @@ Only `pom.xml` changed. It now adds `spring-ai-agent-session`, which uses the sa
 Each lecture's runner is switched on by a Spring profile. Set it in `src/main/resources/application.properties`:
 
 ```properties
-spring.profiles.active=lecture10   # or lecture01, lecture03 ... lecture09
+spring.profiles.active=lecture13   # or lecture01, lecture03 ... lecture12
 ```
 
 ## Run
@@ -114,6 +117,12 @@ the timing; the example works without it. The "facts" in each checker's prompt s
 **Lecture 9** prints the investigation as it is written, under `[dashboard] live:`, then a one-line summary from `OpsDashboard`.
 
 **Lecture 10** switches the app to a web application on port **18080** (`application-lecture10.properties`). It reads the fraud team's agent card, sends it a typed `FailedPayment`, and prints the fraud score. Then it calls our own triage agent through its card, the way another team would, and prints the typed `Triage`. `FraudTeamConfig` stands in for the other team's service, so the example runs on one machine.
+
+**Lecture 11** sends three customer messages. For each one it prints the `Route:` the classifier picked and the specialist's `Reply`.
+
+**Lecture 12** hands two incidents to the orchestrator. It prints one `Plan` line per chosen worker, then the combined `Summary`. The refund dispute spike usually gets all three workers; the maintenance notice gets only `CUSTOMER_COMMS`. The "facts" in the workers' prompts stand in for real data sources.
+
+**Lecture 13** asks for two customer replies. Each round prints the evaluator's score and feedback, then the final reply. A draft that shows an internal error code scores 3 or lower, so it goes back to the writer.
 
 Sessions are kept in memory here (`InMemorySessionRepository`), so they are lost when the app stops.
 The model writes the text, so your output will differ.
