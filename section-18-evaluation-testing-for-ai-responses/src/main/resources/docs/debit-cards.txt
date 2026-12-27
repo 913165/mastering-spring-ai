@@ -1,0 +1,9 @@
+Floor Bank debit card rules.
+
+A lost or stolen debit card should be blocked at once from the mobile app, or by calling 1800 200 2100. The customer is not liable for transactions made after the card is blocked.
+
+A replacement debit card costs 200 rupees and arrives within five working days. The first replacement in a year is free for senior citizens.
+
+The daily cash withdrawal limit on a classic card is 40,000 rupees, and 1 lakh rupees on a platinum card. Limits can be lowered in the app at any time.
+
+International use is off by default. Turn it on in the app before travelling abroad.

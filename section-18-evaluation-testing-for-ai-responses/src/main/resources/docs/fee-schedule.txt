@@ -1,0 +1,11 @@
+Floor Bank fee schedule for savings accounts.
+
+A regular savings account needs an average monthly balance of 5,000 rupees. If the balance falls below that, a charge of 250 rupees applies for the month.
+
+Cash withdrawals at Floor Bank cash machines are free. At other banks' machines, the first three withdrawals each month are free, and each one after that costs 21 rupees.
+
+A replacement debit card costs 200 rupees. A cheque book of 25 leaves is free once a year, and each extra book costs 75 rupees.
+
+Sending money by NEFT or RTGS from the mobile app is free. At a branch, an RTGS transfer costs 25 rupees.
+
+Closing an account within six months of opening it costs 500 rupees. After six months, closing an account is free.
