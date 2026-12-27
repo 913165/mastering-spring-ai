@@ -727,7 +727,10 @@ section-15-ai-agents/src/main/java/com/example/payments/
 ├── lecture07/    Human Approval and Durability
 ├── lecture08/    Hooks, Interceptors and Listeners
 ├── lecture09/    Two Ways to Run an Agent
-└── lecture10/    Agents Across Services with A2A
+├── lecture10/    Agents Across Services with A2A
+├── lecture11/    Routing Workflow
+├── lecture12/    Orchestrator-Workers Workflow
+└── lecture13/    Evaluator-Optimizer Workflow
 ```
 
 Lecture 2 (Module by Module) only changes `pom.xml`.
