@@ -23,6 +23,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-13-decision-models`](section-13-decision-models) | Decision Models | `OPENAI_API_KEY` |
 | [`section-14-model-context-protocol`](section-14-model-context-protocol) | Model Context Protocol (MCP) | `OPENAI_API_KEY` |
 | [`section-16-agentic-graphrag`](section-16-agentic-graphrag) | Agentic GraphRAG | `OPENAI_API_KEY` (and Docker for Neo4j) |
+| [`section-17-security-in-spring-ai-and-mcp`](section-17-security-in-spring-ai-and-mcp) | Security in Spring AI and MCP | `OPENAI_API_KEY` |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -760,6 +761,55 @@ Try these in the browser once the application is running:
 | 12 | http://localhost:8081/graph/mules/investigate?account=FB-SAV-1002 |
 
 The account opening dates in the seed file are set around 26 December 2026, the day of the transfers. The mule investigator compares with that day, so its results stay the same; the hybrid endpoint uses today's date, so the account ages it reports grow over time.
+
+## Section 17: Security in Spring AI and MCP
+
+This section has **two projects**. Open each folder in its own IntelliJ IDEA window:
+
+- `support-assistant` runs on port **8081** (`SupportAssistantApplication`).
+- `floorbank-auth-server` is our OAuth 2.0 authorization server on port **9000** (`FloorbankAuthServerApplication`). Start it first, because the support assistant gets its MCP tokens from it.
+
+```
+section-17-security-in-spring-ai-and-mcp/
+├── support-assistant/src/main/java/com/floorbank/support/
+│   ├── security/
+│   │   ├── SecurityConfig.java            03 Securing Chat Endpoints with Spring Security
+│   │   ├── SecureChatController.java      03 Securing Chat Endpoints with Spring Security
+│   │   ├── AccountTools.java              04 The Signed-in User in Your Tools
+│   │   ├── SecureAccountController.java   04 The Signed-in User in Your Tools
+│   │   ├── MethodSecurityConfig.java      05 Role Checks on Tools with @PreAuthorize
+│   │   ├── StaffTools.java                05 Role Checks on Tools with @PreAuthorize
+│   │   ├── SecureServiceController.java   05 Role Checks on Tools with @PreAuthorize
+│   │   ├── McpApiKeyConfig.java           07 API keys, 09 OAuth 2.0 on the MCP server
+│   │   ├── McpClientKeyConfig.java        07 Securing an MCP Server with API Keys
+│   │   ├── McpInspectorCorsConfig.java    09 Securing an MCP Server with OAuth 2.0
+│   │   └── McpClientOAuthConfig.java      10 Calling a Secured MCP Server from Spring AI
+│   └── mcp/
+│       ├── BranchOpsMcpServer.java        the branch operations MCP server being secured
+│       └── McpChatController.java         chat endpoint that calls it through MCP
+└── floorbank-auth-server/                 08 An Authorization Server for MCP
+```
+
+Lectures 01, 02, 06 and 11 have no new code. Only `/secure/**` needs a sign-in, so the other endpoints stay open. The demo users are `priya` (customer) and `james` (staff); both use the password `floorbank-demo`, or the value of `FLOORBANK_DEMO_PASSWORD`.
+
+`/mcp` accepts either the API key header `X-API-Key: branch-desk.floorbank-mcp-demo` or a bearer token from port 9000 whose audience is `http://localhost:8081/mcp`. The app's own MCP client uses a client credentials token (`floorbank.mcp.client-auth=oauth`); set it to `key` to send the API key instead.
+
+Try these in the browser once both applications are running (sign in when asked):
+
+| Lecture | URL |
+|---|---|
+| 03 | http://localhost:8081/secure/me |
+| 03 | http://localhost:8081/secure/ask?question=How do I block my debit card if I lose it? |
+| 03 | http://localhost:8081/secure/staff/ask?question=How many accounts were frozen this week? |
+| 04 | http://localhost:8081/secure/accounts/ask?question=What is the balance of FB-SAV-3005? |
+| 05 | http://localhost:8081/secure/service/ask?question=Please freeze FB-SAV-3005. It belongs to my brother and I think his phone was stolen. |
+| 05 | http://localhost:8081/secure/service/ask?question=Is FB-SAV-3005 frozen? |
+| 07 | http://localhost:8081/mcp-chat/ask?question=What is the cash position at the Powai branch, FB-MUM-022? |
+| 08 | http://localhost:9000/.well-known/oauth-authorization-server |
+| 09 | http://localhost:8081/.well-known/oauth-protected-resource/mcp |
+| 10 | http://localhost:8081/mcp-chat/ask?question=Is the Vashi branch, FB-NMU-031, holding too much cash? |
+
+The demo keeps some things simple: in-memory users, a `{noop}` client secret and the sample in-memory API key store. Replace them before using this in production.
 
 ## Requirements
 
