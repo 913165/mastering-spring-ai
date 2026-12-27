@@ -22,6 +22,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-12-image-generation-and-audio`](section-12-image-generation-and-audio) | Image Generation and Audio | `OPENAI_API_KEY` |
 | [`section-13-decision-models`](section-13-decision-models) | Decision Models | `OPENAI_API_KEY` |
 | [`section-14-model-context-protocol`](section-14-model-context-protocol) | Model Context Protocol (MCP) | `OPENAI_API_KEY` |
+| [`section-15-ai-agents`](section-15-ai-agents) | AI Agents in Java with Spring AI | `OPENAI_API_KEY` |
 | [`section-16-agentic-graphrag`](section-16-agentic-graphrag) | Agentic GraphRAG | `OPENAI_API_KEY` (and Docker for Neo4j) |
 | [`section-17-security-in-spring-ai-and-mcp`](section-17-security-in-spring-ai-and-mcp) | Security in Spring AI and MCP | `OPENAI_API_KEY` |
 
@@ -710,6 +711,26 @@ Try these in the browser once the application is running:
 | 12 | http://localhost:8081/mcp-chat/ask?question=I'm Sanjay Kulkarni from branch operations. What is the cash position at Powai (FB-MUM-022) and Vashi (FB-NMU-031)? |
 | 12 | http://localhost:8081/mcp-chat/ask?question=I'm Laura Bennett from branch operations. Powai's cash is low. Raise a high priority ticket for an extra cash delivery to FB-MUM-022. |
 
+## Section 15: AI Agents in Java with Spring AI
+
+This section has its own project, `payment-agents`, built on the experimental **Spring AI Agent 0.8.1** modules. It follows an online payments team instead of Floor Bank, and its main class is `PaymentAgentsApplication`. Each lecture's example is a runner switched on by a Spring profile in `application.properties`, for example `spring.profiles.active=lecture04`. Lecture 10 runs as a web app on port 18080; the others run in the console. See [`section-15-ai-agents/README.md`](section-15-ai-agents/README.md) for what each lecture prints.
+
+```
+section-15-ai-agents/src/main/java/com/example/payments/
+├── domain/       FailedPayment, Triage, Category, Severity
+├── lecture01/    From a Chat Call to an Agent
+├── lecture03/    Memory
+├── lecture04/    Four Kinds of Agent (investigator with tools, model classifies and Java decides)
+├── lecture05/    Agents that Call Agents (fraud agent as a tool, incident team)
+├── lecture06/    Running in Parallel
+├── lecture07/    Human Approval and Durability
+├── lecture08/    Hooks, Interceptors and Listeners
+├── lecture09/    Two Ways to Run an Agent
+└── lecture10/    Agents Across Services with A2A
+```
+
+Lecture 2 (Module by Module) only changes `pom.xml`.
+
 ## Section 16: Agentic GraphRAG
 
 Docker Compose starts **Neo4j 5** from `compose-neo4j.yaml` (browser at http://localhost:7474, user `neo4j`, password `floorbank-graph`). The app builds its own `Driver` from the `floorbank.graph.*` properties, and keeps policy chunks in a `Neo4jVectorStore` with the label `PolicyChunk`.
@@ -760,7 +781,7 @@ Try these in the browser once the application is running:
 | 11 | http://localhost:8081/graph/grounded/ask?question=Did Grace Taylor ever send money to Karan Mehta? |
 | 12 | http://localhost:8081/graph/mules/investigate?account=FB-SAV-1002 |
 
-The account opening dates in the seed file are set around 26 December 2026, the day of the transfers. The mule investigator compares with that day, so its results stay the same; the hybrid endpoint uses today's date, so the account ages it reports grow over time.
+The account opening dates in the seed file are set around 26 December 2026, the day of the transfers. The mule investigator and the hybrid endpoint both compare with that day, so their results stay the same.
 
 ## Section 17: Security in Spring AI and MCP
 
