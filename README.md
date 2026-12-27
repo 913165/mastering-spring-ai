@@ -22,6 +22,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-12-image-generation-and-audio`](section-12-image-generation-and-audio) | Image Generation and Audio | `OPENAI_API_KEY` |
 | [`section-13-decision-models`](section-13-decision-models) | Decision Models | `OPENAI_API_KEY` |
 | [`section-14-model-context-protocol`](section-14-model-context-protocol) | Model Context Protocol (MCP) | `OPENAI_API_KEY` |
+| [`section-16-agentic-graphrag`](section-16-agentic-graphrag) | Agentic GraphRAG | `OPENAI_API_KEY` (and Docker for Neo4j) |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -707,6 +708,58 @@ Try these in the browser once the application is running:
 | 09 | http://localhost:8081/mcp-chat/ask?question=Draft a reply to this complaint from Meera Iyer: The ATM at your Powai branch took my card and nobody at the counter helped me for an hour. |
 | 12 | http://localhost:8081/mcp-chat/ask?question=I'm Sanjay Kulkarni from branch operations. What is the cash position at Powai (FB-MUM-022) and Vashi (FB-NMU-031)? |
 | 12 | http://localhost:8081/mcp-chat/ask?question=I'm Laura Bennett from branch operations. Powai's cash is low. Raise a high priority ticket for an extra cash delivery to FB-MUM-022. |
+
+## Section 16: Agentic GraphRAG
+
+Docker Compose starts **Neo4j 5** from `compose-neo4j.yaml` (browser at http://localhost:7474, user `neo4j`, password `floorbank-graph`). The app builds its own `Driver` from the `floorbank.graph.*` properties, and keeps policy chunks in a `Neo4jVectorStore` with the label `PolicyChunk`.
+
+```
+section-16-agentic-graphrag/
+├── compose-neo4j.yaml                     03 Neo4j with Docker Compose
+└── src/main/
+    ├── resources/graph/floorbank-graph.cypher   04 Modelling the Floor Bank Graph (seed data)
+    └── java/com/floorbank/support/graph/
+        ├── GraphConfig.java                 03 Driver bean, 05 Neo4jVectorStore bean
+        ├── GraphStatusController.java       03 Neo4j with Docker Compose
+        ├── GraphSeedController.java         04 Modelling the Floor Bank Graph
+        ├── PolicyGraphController.java       05 Vector Search in Neo4j
+        ├── GraphQueryController.java        06 Graph Retrieval with Cypher
+        ├── HybridRetrievalController.java   07 Hybrid Retrieval
+        ├── GraphExtractionController.java   08 Building the Graph from Text
+        ├── TextToCypherController.java      09 Text to Cypher, Safely
+        ├── GraphTools.java                  10 The Agent Chooses the Retriever (tools)
+        ├── GraphAgentController.java        10 The Agent Chooses the Retriever
+        ├── GroundedAnswerController.java    11 Grounding and Citations
+        └── MuleInvestigationController.java 12 Case Study: Mule Account Investigator
+```
+
+Lectures 01 and 02 have no code. Load the data first: open `/graph/seed`, then `/graph/policies/load`. Opening `/graph/seed` again resets the graph (it keeps the policy chunks).
+
+Try these in the browser once the application is running:
+
+| Lecture | URL |
+|---|---|
+| 03 | http://localhost:8081/graph/status |
+| 04 | http://localhost:8081/graph/seed |
+| 05 | http://localhost:8081/graph/policies/load |
+| 05 | http://localhost:8081/graph/policies/search?q=How much can a new account send in a day? |
+| 05 | http://localhost:8081/graph/policies/search?q=money moved on quickly&topic=fraud |
+| 06 | http://localhost:8081/graph/accounts/FB-SAV-1005/device-links |
+| 06 | http://localhost:8081/graph/accounts/FB-SAV-1002/money-trail?hops=4 |
+| 06 | http://localhost:8081/graph/path?from=FB-SAV-1006&to=FB-SAV-1009 |
+| 07 | http://localhost:8081/graph/hybrid/vector-only?question=Can Oliver send 60,000 rupees to his brother today? |
+| 07 | http://localhost:8081/graph/hybrid/ask?account=FB-SAV-1006&question=Can Oliver send 60,000 rupees to his brother today? |
+| 08 | http://localhost:8081/graph/extract?text=Hi, I'm Hannah Clarke. Yesterday my account FB-SAV-1010 paid 42,000 rupees to GadgetHub Online, but I never made that purchase. I only bank from my Galaxy A55 phone. |
+| 08 | http://localhost:8081/graph/counts |
+| 09 | http://localhost:8081/graph/cypher/ask?question=Which customers in Navi Mumbai have a frozen account? |
+| 09 | http://localhost:8081/graph/cypher/run?cypher=MATCH (a:Account {status: 'FROZEN'}) DETACH DELETE a |
+| 10 | http://localhost:8081/graph/agent/ask?question=We froze FB-SAV-1005 yesterday. Which other accounts should we review, and why? |
+| 10 | http://localhost:8081/graph/agent/ask?question=Which branch holds Emma Wilson's account? |
+| 11 | http://localhost:8081/graph/grounded/ask?question=Which accounts share a device with FB-SAV-1005? |
+| 11 | http://localhost:8081/graph/grounded/ask?question=Did Grace Taylor ever send money to Karan Mehta? |
+| 12 | http://localhost:8081/graph/mules/investigate?account=FB-SAV-1002 |
+
+The account opening dates in the seed file are set around 26 December 2026, the day of the transfers. The mule investigator compares with that day, so its results stay the same; the hybrid endpoint uses today's date, so the account ages it reports grow over time.
 
 ## Requirements
 
