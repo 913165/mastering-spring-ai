@@ -25,6 +25,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-15-ai-agents`](section-15-ai-agents) | AI Agents in Java with Spring AI | `OPENAI_API_KEY` |
 | [`section-16-agentic-graphrag`](section-16-agentic-graphrag) | Agentic GraphRAG | `OPENAI_API_KEY` (and Docker for Neo4j) |
 | [`section-17-security-in-spring-ai-and-mcp`](section-17-security-in-spring-ai-and-mcp) | Security in Spring AI and MCP | `OPENAI_API_KEY` |
+| [`section-18-evaluation-testing-for-ai-responses`](section-18-evaluation-testing-for-ai-responses) | Evaluation Testing for AI Responses | `OPENAI_API_KEY` (and Docker for pg vector) |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -832,8 +833,35 @@ Try these in the browser once both applications are running (sign in when asked)
 
 The demo keeps some things simple: in-memory users, a `{noop}` client secret and the sample in-memory API key store. Replace them before using this in production.
 
+## Section 18: Evaluation Testing for AI Responses
+
+```
+section-18-evaluation-testing-for-ai-responses/src/
+├── main/java/com/floorbank/support/
+│   ├── evaluation/
+│   │   ├── EvaluationController.java       03 Evaluation Example
+│   │   ├── ScoringEvaluator.java           04 LLM as a Judge
+│   │   └── ScoringController.java          04 LLM as a Judge
+│   ├── etl/PolicyIngestController.java     loads the policy text into policy_chunks
+│   └── vector/PgVectorConfig.java          the pg vector store
+└── test/java/com/floorbank/support/evaluation/
+    └── PolicyAnswerEvaluationTest.java     05 Testing with Testcontainers
+```
+
+Lectures 01 and 02 have no new code. Start Docker Desktop first: the app starts pg vector from `compose.yaml` on port 5433. Then open the ingest URL once, so the policy text is in the `policy_chunks` table.
+
+| Lecture | URL |
+|---|---|
+| 03 | http://localhost:8081/etl/ingest |
+| 03 | http://localhost:8081/evaluation/ask?question=What is the daily cash withdrawal limit on a classic debit card? |
+| 03 | http://localhost:8081/evaluation/check?question=What is the daily cash withdrawal limit on a platinum card?&answer=The limit on a platinum card is 2 lakh rupees. |
+| 04 | http://localhost:8081/evaluation/score?question=How much does a replacement debit card cost, and how long does it take to arrive?&answer=A replacement debit card costs 200 rupees and arrives within five working days. |
+| 04 | http://localhost:8081/evaluation/score?question=How much does a replacement debit card cost, and how long does it take to arrive?&answer=A replacement debit card costs 200 rupees. |
+
+For lecture 05, run `PolicyAnswerEvaluationTest` from the run icon next to the class name. Docker Desktop must be running, and the test needs `OPENAI_API_KEY` in its run configuration (in IntelliJ IDEA: Run, Edit Configurations, Edit configuration templates, JUnit). Testcontainers starts its own pg vector container, so the app does not need to be running. If IntelliJ IDEA says the command line is too long, click "Shorten the command line and rerun".
+
 ## Requirements
 
 - JDK 25 or later
 - Maven (IntelliJ IDEA includes it)
-- Docker Desktop (Sections 10 and 11)
+- Docker Desktop (Sections 10, 11 and 18)
