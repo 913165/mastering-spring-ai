@@ -29,6 +29,7 @@ All examples use **Floor Bank**, a made-up bank in India, and run on port **8081
 | [`section-19-deterministic-ai`](section-19-deterministic-ai) | Deterministic AI | `OPENAI_API_KEY` |
 | [`section-20-resilience-and-safety`](section-20-resilience-and-safety) | Resilience and Safety | `OPENAI_API_KEY` |
 | [`section-21-observability`](section-21-observability) | Observability in Spring AI | `OPENAI_API_KEY` (and Docker for Zipkin) |
+| [`section-22-running-llms-locally`](section-22-running-llms-locally) | Running LLMs Locally | No key (Docker for Ollama, Docker Desktop for Model Runner) |
 
 Sections 1 and 2 (Introduction and Basic Concept of AI) have no code.
 
@@ -929,8 +930,45 @@ The controller has no observability code: Spring AI records every ChatClient cal
 | 02 | http://localhost:8081/observe/ask?customer=Emily&question=How do I block my debit card if I lose it? |
 | 02 | http://localhost:9411/zipkin/ (Run Query, then Show) |
 
+## Section 22: Running LLMs Locally
+
+```
+section-22-running-llms-locally/        a separate project, local-assistant (port 8082)
+├── compose.yaml                                                  03 Installing Ollama and Pulling a Model
+└── src/main/java/com/floorbank/local/
+    ├── LocalChatController.java                                  04 Your First Local Chat
+    ├── OllamaOptionsController.java                              05 Ollama Options
+    ├── LocalRagController.java                                   06 Local Embeddings and RAG
+    ├── CardTools.java                                            07 Tools and Structured Output with a Local Model
+    ├── LocalToolsController.java                                 07 Tools and Structured Output with a Local Model
+    ├── LocalDecisionController.java                              08 Local Decision Models with Ollama
+    └── ModelRunnerController.java                                09 Docker Model Runner
+```
+
+No API key is needed. Docker Compose starts Ollama on port 11434, with a volume so pulled models survive. On the first start `spring.ai.ollama.init.pull-model-strategy=when_missing` pulls `llama3.2:3b` (about 2 GB), the embedding model and the decision model, so the first start can take a long time. For lecture 09, turn on Docker Model Runner in Docker Desktop (Settings, then AI, with host-side TCP support on port 12434) and pull `ai/smollm2` from the Models page. The project uses the `spring-ai-openai` library, not the starter, so only the Ollama chat model is auto-configured.
+
+| Lecture | URL |
+|---|---|
+| 03 | http://localhost:11434/api/tags |
+| 04 | http://localhost:8082/local/ask?customer=Neha&question=How do I reset my debit card PIN? |
+| 04 | http://localhost:8082/local/ask?customer=James&question=Can I open a savings account online? |
+| 05 | http://localhost:8082/local/options?customer=Ritu&question=What should I do if a UPI payment is debited but not received? |
+| 05 | http://localhost:8082/local/options?customer=Tom&question=How do I update my registered mobile number? |
+| 06 | http://localhost:8082/local/rag?customer=Neha&question=How do I reset my debit card PIN? |
+| 06 | http://localhost:8082/local/rag?customer=Sarah&question=How do I update my registered mobile number? |
+| 07 | http://localhost:8082/local/card?customer=Kabir&question=Why is my debit card not working? |
+| 07 | http://localhost:8082/local/triage?customer=Grace&complaint=Someone just withdrew 15,000 rupees from my account and I did not do it. |
+| 07 | http://localhost:8082/local/triage?customer=Kabir&complaint=The app shows my old address on the statement. |
+| 08 | http://localhost:8082/local/decide?customer=Arnav&message=This is the third time my loan EMI was debited twice. I have called twice and nobody fixed it. I want to speak to a manager today. |
+| 08 | http://localhost:8082/local/decide?customer=Chloe&message=Thanks, the new card arrived and works fine. Can I change its daily limit in the app? |
+| 09 | http://localhost:12434/engines/v1/models |
+| 09 | http://localhost:8082/runner/ask?customer=Ishaan&question=How do I block my debit card if I lose it? |
+| 09 | http://localhost:8082/runner/ask?customer=Lucy&question=What documents do I need to open a fixed deposit? |
+
+Small local models answer from general knowledge and can invent details such as phone numbers, so lecture 06 grounds them with RAG. For typed output, lecture 07 adds category definitions, temperature 0 and the provider's native structured output.
+
 ## Requirements
 
 - JDK 25 or later
 - Maven (IntelliJ IDEA includes it)
-- Docker Desktop (Sections 10, 11, 18 and 21)
+- Docker Desktop (Sections 10, 11, 18, 21 and 22)
