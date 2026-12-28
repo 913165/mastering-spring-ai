@@ -64,6 +64,9 @@ public class HumanInTheLoopController {
     @GetMapping("/tools/transfer/decide")
     public Reply decide(@RequestParam String requestId, @RequestParam boolean approve) {
         PausedTurn turn = pausedTurns.remove(requestId);
+        if (turn == null) {
+            return new Reply("NOT_FOUND", "No transfer is waiting for approval with id " + requestId + ".", requestId, null);
+        }
         AssistantMessage paused = turn.response().getResult().getOutput();
         List<String> waiting = ToolCallDecisions.awaitingDecision(turn.response());
         List<ToolCallDecision> decisions = ToolCallDecisions.toolCallKeys(paused).stream()
